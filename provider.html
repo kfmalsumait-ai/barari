@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بَراري — بوابة الشركات السياحية</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap');
+:root{
+  --ink:#1C1A16;--ink-mid:#4A4640;--ink-lt:#8C8880;
+  --sand:#F5F0E8;--sand-d:#EDE6D8;--white:#fff;
+  --teal:#0F6E56;--teal-md:#1D9E75;--teal-lt:#E1F5EE;--teal-pale:#F0FAF6;
+  --amber:#BA7517;--amber-lt:#FAEEDA;
+  --coral:#993C1D;--coral-lt:#FAECE7;
+  --border:rgba(28,26,22,0.09);--border-m:rgba(28,26,22,0.16);
+  --r:10px;--r-lg:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--sand);color:var(--ink);min-height:100vh;font-size:14px;line-height:1.6;}
+
+/* SHELL */
+.shell{display:flex;min-height:100vh;}
+.sidebar{width:220px;min-height:100vh;background:var(--ink);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.logo{padding:22px 18px 16px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.logo-mark{font-size:18px;font-weight:700;color:#fff;letter-spacing:-0.5px;}
+.logo-company{font-size:12px;color:rgba(255,255,255,0.5);margin-top:4px;font-weight:400;}
+.logo-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(29,158,117,0.2);color:#6FCFAA;padding:3px 8px;border-radius:20px;font-size:10px;margin-top:6px;}
+.nav{padding:14px 10px;flex:1;}
+.nav-section{margin-bottom:20px;}
+.nav-label{font-size:10px;color:rgba(255,255,255,0.28);text-transform:uppercase;letter-spacing:1px;padding:0 8px;margin-bottom:5px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;cursor:pointer;color:rgba(255,255,255,0.5);font-size:13px;transition:all 0.15s;margin-bottom:1px;border:none;background:none;width:100%;text-align:right;font-family:inherit;}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.85);}
+.nav-item.active{background:var(--teal);color:#fff;}
+.nav-item svg{width:15px;opacity:0.7;flex-shrink:0;}
+.nav-item.active svg{opacity:1;}
+.sidebar-footer{padding:12px 10px;border-top:1px solid rgba(255,255,255,0.08);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.06);}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;}
+.user-name{font-size:12px;color:rgba(255,255,255,0.75);font-weight:500;}
+.user-role{font-size:10px;color:rgba(255,255,255,0.32);}
+
+/* MAIN */
+.main{flex:1;overflow-x:hidden;}
+.topbar{background:var(--sand);border-bottom:1px solid var(--border);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+.page-title{font-size:16px;font-weight:600;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s;font-family:inherit;}
+.btn-primary{background:var(--teal);color:#fff;}
+.btn-primary:hover{background:#0a5240;}
+.btn-ghost{background:transparent;border:1px solid var(--border-m);color:var(--ink-mid);}
+.btn-ghost:hover{background:var(--sand-d);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-danger{background:var(--coral-lt);color:var(--coral);border:1px solid rgba(153,60,29,0.2);}
+
+.content{padding:22px 26px;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:20px 22px;margin-bottom:16px;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.card-title{font-size:14px;font-weight:600;}
+.card-sub{font-size:12px;color:var(--ink-lt);margin-top:2px;}
+
+/* METRICS */
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.metric-card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px;}
+.metric-label{font-size:12px;color:var(--ink-lt);margin-bottom:5px;}
+.metric-val{font-size:24px;font-weight:600;line-height:1;margin-bottom:3px;}
+.metric-delta{font-size:11px;color:var(--ink-lt);}
+.delta-up{color:var(--teal-md);}
+
+/* ACTIVITY MANAGEMENT */
+.activities-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.activity-card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:18px 20px;transition:box-shadow 0.2s;}
+.activity-card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.07);}
+.activity-card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
+.activity-name{font-size:14px;font-weight:600;margin-bottom:2px;}
+.activity-type{font-size:11px;color:var(--ink-lt);}
+.activity-actions{display:flex;gap:6px;}
+.activity-details{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.activity-detail{background:var(--sand);border-radius:8px;padding:8px 10px;}
+.detail-label{font-size:10px;color:var(--ink-lt);margin-bottom:2px;}
+.detail-val{font-size:13px;font-weight:500;}
+.activity-status{display:flex;align-items:center;justify-content:space-between;}
+
+/* BOOKINGS TABLE */
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:right;padding:10px 12px;font-size:11px;font-weight:500;color:var(--ink-lt);border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafaf8;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap;}
+.badge-green{background:var(--teal-lt);color:var(--teal);}
+.badge-amber{background:var(--amber-lt);color:var(--amber);}
+.badge-coral{background:var(--coral-lt);color:var(--coral);}
+.badge-gray{background:var(--sand-d);color:var(--ink-mid);}
+
+/* PROGRESS */
+.progress-bar{height:5px;background:var(--sand-d);border-radius:3px;overflow:hidden;margin-top:5px;}
+.progress-fill{height:100%;border-radius:3px;background:var(--teal-md);}
+
+/* FORM */
+.form-group{margin-bottom:14px;}
+.form-label{font-size:12px;font-weight:500;color:var(--ink-mid);margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+.form-opt{font-size:11px;color:var(--ink-lt);font-weight:400;}
+.form-input{width:100%;padding:9px 12px;border:1px solid var(--border-m);border-radius:8px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink);outline:none;transition:border-color 0.15s;}
+.form-input:focus{border-color:var(--teal-md);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+textarea.form-input{resize:vertical;min-height:80px;}
+
+/* ACTIVITY PICKER (for add activity modal) */
+.act-select-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:200px;overflow-y:auto;margin-bottom:10px;}
+.act-sel-opt{border:1.5px solid var(--border-m);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:12px;text-align:center;transition:all 0.15s;}
+.act-sel-opt:hover{border-color:var(--teal-md);background:var(--teal-pale);}
+.act-sel-opt.selected{border-color:var(--teal);background:var(--teal-pale);color:var(--teal);font-weight:500;}
+.or-divider{text-align:center;color:var(--ink-lt);font-size:12px;margin:12px 0;display:flex;align-items:center;gap:10px;}
+.or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:var(--r-lg);width:500px;max-height:88vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,0.15);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.modal-title{font-size:15px;font-weight:600;}
+.modal-close{width:28px;height:28px;border-radius:6px;border:none;background:var(--sand-d);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--ink-mid);}
+
+/* CHART */
+.chart-area{height:140px;display:flex;align-items:flex-end;gap:5px;padding:0 4px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar{border-radius:4px 4px 0 0;width:100%;background:var(--teal-md);}
+.bar-label{font-size:9px;color:var(--ink-lt);}
+
+/* ALERT */
+.alert{padding:11px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px;}
+.alert-teal{background:var(--teal-lt);color:var(--teal);border:1px solid rgba(15,110,86,0.15);}
+.alert-amber{background:var(--amber-lt);color:var(--amber);border:1px solid rgba(186,117,23,0.15);}
+
+/* REVENUE STAT */
+.rev-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.rev-row:last-child{border-bottom:none;font-weight:600;font-size:14px;}
+
+/* PROFILE */
+.profile-header{display:flex;align-items:center;gap:18px;padding:20px 0;margin-bottom:20px;border-bottom:1px solid var(--border);}
+.profile-logo{width:64px;height:64px;border-radius:14px;background:var(--teal-lt);display:flex;align-items:center;justify-content:center;font-size:28px;}
+.profile-name{font-size:18px;font-weight:700;margin-bottom:4px;}
+.profile-meta{font-size:13px;color:var(--ink-lt);}
+.profile-badges{display:flex;gap:8px;margin-top:8px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:500;z-index:200;opacity:0;transition:opacity 0.3s;pointer-events:none;}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+@media(max-width:900px){.metrics-grid{grid-template-columns:repeat(2,1fr);}.activities-grid{grid-template-columns:1fr;}.two-col{grid-template-columns:1fr;}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">بَراري</div>
+      <div class="logo-company">مغامرات الجزيرة</div>
+      <div class="logo-badge">✓ شركة مرخصة</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <div class="nav-label">الرئيسية</div>
+        <button class="nav-item active" onclick="navigate('dashboard',this)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+          لوحتي
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">خدماتي</div>
+        <button class="nav-item" onclick="navigate('activities',this)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1L10 6H15L11 9.5L12.5 15L8 12L3.5 15L5 9.5L1 6H6L8 1Z"/></svg>
+          أنشطتي
+        </button>
+        <button class="nav-item" onclick="navigate('bookings',this)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="12" rx="2"/><path d="M11 1v4M5 1v4M2 7h12"/></svg>
+          الحجوزات
+        </button>
+        <button class="nav-item" onclick="navigate('guides',this)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 15c0-4 2.7-6 6-6s6 2 6 6"/></svg>
+          مرشدوني
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">المالية</div>
+        <button class="nav-item" onclick="navigate('revenue',this)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12l4-4 3 3 5-6"/><rect x="1" y="1" width="14" height="14" rx="2"/></svg>
+          الإيرادات
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">الحساب</div>
+        <button class="nav-item" onclick="navigate('profile',this)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 15c0-4 2.7-6 6-6s6 2 6 6"/></svg>
+          ملف الشركة
+        </button>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar">م</div>
+        <div>
+          <div class="user-name">محمد العتيبي</div>
+          <div class="user-role">مدير الشركة</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div id="topbar-title" class="page-title">لوحتي</div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost btn-sm" onclick="location.href='index.html'">🌿 الموقع العام</button>
+        <button class="btn btn-ghost btn-sm" onclick="location.href='admin.html'">⚙️ لوحة الإدارة</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('add-activity-modal')">+ إضافة نشاط</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active content">
+      <div class="alert alert-teal">
+        <span>🎉</span>
+        <span>مرحباً محمد — لديك <strong>3 حجوزات جديدة</strong> هذا الأسبوع. تحقق من الطاقة الاستيعابية للمحمية قبل التأكيد.</span>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card"><div class="metric-label">حجوزاتي هذا الشهر</div><div class="metric-val" style="color:var(--teal)">18</div><div class="metric-delta delta-up">↑ 6 من الشهر الماضي</div></div>
+        <div class="metric-card"><div class="metric-label">إيرادي (بعد العمولة)</div><div class="metric-val" style="color:var(--amber)">8,460</div><div class="metric-delta">ريال هذا الشهر</div></div>
+        <div class="metric-card"><div class="metric-label">تقييمي الوسطي</div><div class="metric-val">4.8</div><div class="metric-delta delta-up">من 24 تقييم</div></div>
+        <div class="metric-card"><div class="metric-label">أنشطتي المنشورة</div><div class="metric-val">4</div><div class="metric-delta">نشاط نشط</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">الحجوزات — آخر 8 أسابيع</div></div></div>
+          <div class="chart-area" id="dash-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">آخر الحجوزات</div><button class="btn btn-ghost btn-sm" onclick="navigate('bookings',document.querySelectorAll('.nav-item')[2])">الكل</button></div>
+          <div id="recent-bookings"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">أنشطتي — نظرة سريعة</div><button class="btn btn-ghost btn-sm" onclick="navigate('activities',document.querySelectorAll('.nav-item')[1])">إدارة الأنشطة</button></div>
+        <div class="activities-grid" id="dash-activities"></div>
+      </div>
+    </div>
+
+    <!-- ACTIVITIES -->
+    <div id="page-activities" class="page content">
+      <div class="alert alert-amber">
+        <span>💡</span>
+        <span>يمكنك إضافة أنشطة من قائمة براري المعتمدة، أو اقتراح نشاط جديد يراجعه فريق المنصة قبل النشر.</span>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">أنشطتي المسجّلة</div><div class="card-sub">4 أنشطة نشطة</div></div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('add-activity-modal')">+ إضافة نشاط</button>
+        </div>
+        <div class="activities-grid" id="activities-grid"></div>
+      </div>
+    </div>
+
+    <!-- BOOKINGS -->
+    <div id="page-bookings" class="page content">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">حجوزاتي</div><div class="card-sub">18 حجزة هذا الشهر</div></div>
+          <div style="display:flex;gap:8px;">
+            <select class="form-input" style="width:auto;font-size:12px;padding:6px 10px;">
+              <option>كل الحالات</option><option>بانتظار التأكيد</option><option>مؤكدة</option><option>مكتملة</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>العميل</th><th>النشاط</th><th>التاريخ</th><th>الأشخاص</th><th>القيمة الإجمالية</th><th>نصيبي</th><th>الحالة</th><th></th></tr></thead>
+          <tbody id="bookings-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- GUIDES -->
+    <div id="page-guides" class="page content">
+      <div class="card">
+        <div class="card-header"><div class="card-title">مرشدو شركتي</div><button class="btn btn-primary btn-sm" onclick="openModal('add-guide-modal')">+ ربط مرشد</button></div>
+        <table>
+          <thead><tr><th>الاسم</th><th>التخصص</th><th>اللغات</th><th>الجولات</th><th>التقييم</th><th>الحالة</th><th></th></tr></thead>
+          <tbody id="guides-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- REVENUE -->
+    <div id="page-revenue" class="page content">
+      <div class="three-col">
+        <div class="metric-card"><div class="metric-label">إجمالي الحجوزات</div><div class="metric-val">9,400</div><div class="metric-delta">ريال هذا الشهر</div></div>
+        <div class="metric-card"><div class="metric-label">عمولة براري (10%)</div><div class="metric-val" style="color:var(--coral)">940</div><div class="metric-delta">مستقطعة تلقائياً</div></div>
+        <div class="metric-card"><div class="metric-label">صافي دخلي</div><div class="metric-val" style="color:var(--teal)">8,460</div><div class="metric-delta delta-up">↑ 34% من الشهر الماضي</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">تفصيل الإيرادات — يونيو 2026</div></div>
+          <div id="revenue-detail"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">الإيراد حسب النشاط</div></div>
+          <div id="revenue-by-activity"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">كيف تُحسب العمولة</div></div>
+        <div style="font-size:13px;color:var(--ink-mid);line-height:1.8;">
+          <p>براري تأخذ <strong>10% عمولة</strong> من قيمة كل حجزة تأتي عبر المنصة. مقابل ذلك تحصل على:</p>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px;">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="color:var(--teal);font-weight:600">✓</span>ظهور في نتائج بحث الزوار</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="color:var(--teal);font-weight:600">✓</span>نظام حجز ودفع إلكتروني</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="color:var(--teal);font-weight:600">✓</span>تحصيل تلقائي وتحويل شهري</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="color:var(--teal);font-weight:600">✓</span>لوحة تحكم وتقارير</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="page-profile" class="page content">
+      <div class="card">
+        <div class="profile-header">
+          <div class="profile-logo">🏕️</div>
+          <div>
+            <div class="profile-name">مغامرات الجزيرة</div>
+            <div class="profile-meta">جولات وأنشطة بيئية · محمية الملك عبدالعزيز</div>
+            <div class="profile-badges">
+              <span class="badge badge-green">مرخصة ✓</span>
+              <span class="badge badge-gray">باقة احترافية</span>
+              <span class="badge" style="background:var(--amber-lt);color:var(--amber)">⭐ 4.8</span>
+            </div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div>
+            <div class="form-group"><label class="form-label">اسم الشركة</label><input class="form-input" value="مغامرات الجزيرة"></div>
+            <div class="form-group"><label class="form-label">وصف الشركة</label><textarea class="form-input">نقدم تجارب سفاري وجولات بيئية فريدة في محميات المملكة بإشراف مرشدين محليين معتمدين.</textarea></div>
+            <div class="form-group"><label class="form-label">رقم الجوال</label><input class="form-input" value="0501234567"></div>
+          </div>
+          <div>
+            <div class="form-group"><label class="form-label">البريد الإلكتروني</label><input class="form-input" value="info@jazeerah.sa"></div>
+            <div class="form-group"><label class="form-label">رقم الترخيص التجاري</label><input class="form-input" value="1010123456" readonly style="background:var(--sand);color:var(--ink-lt)"></div>
+            <div class="form-group"><label class="form-label">المحمية الرئيسية</label>
+              <select class="form-input"><option selected>محمية الملك عبدالعزيز</option><option>عروق بني معارض</option><option>متعدد المحميات</option></select>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary">حفظ التغييرات</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ADD ACTIVITY MODAL -->
+<div class="modal-overlay" id="add-activity-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">إضافة نشاط لشركتي</div>
+      <button class="modal-close" onclick="closeModal('add-activity-modal')">×</button>
+    </div>
+
+    <div style="font-size:12px;font-weight:500;color:var(--ink-mid);margin-bottom:8px;">اختر من قائمة الأنشطة المعتمدة</div>
+    <div class="act-select-grid" id="act-select-grid"></div>
+
+    <div class="or-divider">أو اقترح نشاطاً جديداً</div>
+
+    <div class="form-group">
+      <label class="form-label">اسم النشاط المقترح <span class="form-opt">(يخضع لمراجعة براري)</span></label>
+      <input class="form-input" id="custom-act-name" placeholder="مثال: جولة فلكية مع تلسكوب">
+    </div>
+
+    <div style="font-size:12px;font-weight:500;color:var(--ink-mid);margin:14px 0 10px">تفاصيل النشاط</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">السعر (ريال / فرد)</label><input class="form-input" id="act-price" type="number" placeholder="280"></div>
+      <div class="form-group"><label class="form-label">المدة</label><input class="form-input" id="act-duration" placeholder="مثال: 4 ساعات"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">الحد الأقصى / يوم</label><input class="form-input" id="act-max" type="number" placeholder="12"></div>
+      <div class="form-group"><label class="form-label">الحد الأدنى / حجزة</label><input class="form-input" id="act-min" type="number" placeholder="2"></div>
+    </div>
+    <div class="form-group"><label class="form-label">وصف النشاط</label><textarea class="form-input" id="act-desc" placeholder="اشرح التجربة بإيجاز للزوار..."></textarea></div>
+
+    <div style="display:flex;gap:10px;margin-top:6px;">
+      <button class="btn btn-primary" style="flex:1" onclick="submitActivity()">إضافة النشاط</button>
+      <button class="btn btn-ghost" onclick="closeModal('add-activity-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD GUIDE MODAL -->
+<div class="modal-overlay" id="add-guide-modal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">ربط مرشد سياحي</div><button class="modal-close" onclick="closeModal('add-guide-modal')">×</button></div>
+    <div class="form-group"><label class="form-label">رقم هوية المرشد</label><input class="form-input" placeholder="يُدخل المرشد رقم هويته للربط بحسابك"></div>
+    <div style="background:var(--teal-lt);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--teal);margin-bottom:14px">
+      المرشد يجب أن يكون مسجلاً في براري أولاً. عند الربط سيظهر اسمه للزوار عند الحجز.
+    </div>
+    <div class="form-group"><label class="form-label">الأنشطة التي يغطيها</label>
+      <select class="form-input"><option>جولة سفاري</option><option>جولة بيئية تعليمية</option><option>تخييم ليلي</option></select>
+    </div>
+    <div style="display:flex;gap:10px;"><button class="btn btn-primary" style="flex:1" onclick="closeModal('add-guide-modal');showToast('✓ تم إرسال طلب الربط للمرشد')">إرسال طلب ربط</button><button class="btn btn-ghost" onclick="closeModal('add-guide-modal')">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PLATFORM_ACTIVITIES = [
+  'جولة سفاري','مسار مشي طبيعي','تسلق جبلي','رصد النجوم',
+  'مراقبة الطيور','رصد الحياة الفطرية','جولة بيئية تعليمية',
+  'جولة جيولوجية','تصوير طبيعة','غوص وشعاب مرجانية',
+  'جولة قاربية','رياضة الكايت','ركوب الخيل','ركوب الجمال',
+  'تخييم ليلي','مبيت في خيمة مضيفة','مبيت في كابسولة جبلية',
+  'إقامة في الواحة','مبيت مع نشاط فجري','باقة عائلية مع مبيت'
+];
+
+let selectedPlatformAct = null;
+
+const MY_ACTIVITIES = [
+  {name:'جولة سفاري',price:380,duration:'5 ساعات',maxPerDay:12,minPerBooking:2,bookings:47,rating:4.9,revenue:17860,status:'نشط',desc:'جولة ميدانية في أعماق المحمية مع مرشد متخصص بالحياة الفطرية'},
+  {name:'جولة بيئية تعليمية',price:220,duration:'4 ساعات',maxPerDay:15,minPerBooking:2,bookings:28,rating:4.7,revenue:6160,status:'نشط',desc:'مناسبة للمدارس والعائلات — تعليم تفاعلي عن النظام البيئي'},
+  {name:'تخييم ليلي',price:520,duration:'ليلة كاملة',maxPerDay:8,minPerBooking:2,bookings:19,rating:4.8,revenue:9880,status:'نشط',desc:'تجربة مبيت في قلب الصحراء مع رصد النجوم وإفطار فجري'},
+  {name:'تصوير طبيعة',price:200,duration:'5 ساعات',maxPerDay:6,minPerBooking:1,bookings:12,rating:4.6,revenue:2400,status:'نشط',desc:'جولة مع مصور متخصص لالتقاط أجمل مشاهد المحمية'},
+];
+
+const MY_BOOKINGS = [
+  {client:'عائلة الزهراني',activity:'جولة سفاري',date:'2026-06-15',pax:4,total:1520,mine:1368,status:'مؤكدة'},
+  {client:'أحمد الرشيد',activity:'تخييم ليلي',date:'2026-06-16',pax:2,total:1040,mine:936,status:'مؤكدة'},
+  {client:'مجموعة الشركة',activity:'جولة بيئية تعليمية',date:'2026-06-17',pax:10,total:2200,mine:1980,status:'بانتظار التأكيد'},
+  {client:'نورة السعيد',activity:'تصوير طبيعة',date:'2026-06-18',pax:1,total:200,mine:180,status:'بانتظار التأكيد'},
+  {client:'خالد العمر',activity:'جولة سفاري',date:'2026-06-14',pax:3,total:1140,mine:1026,status:'مكتملة'},
+  {client:'عائلة الحربي',activity:'تخييم ليلي',date:'2026-06-13',pax:5,total:2600,mine:2340,status:'مكتملة'},
+];
+
+const MY_GUIDES = [
+  {name:'سعد العتيبي',specialty:'سفاري وحياة فطرية',langs:'عربي، إنجليزي',tours:47,rating:4.9,status:'نشط'},
+  {name:'نورة القحطاني',specialty:'إرشاد بيئي',langs:'عربي، إنجليزي، فرنسي',tours:32,rating:4.7,status:'نشط'},
+];
+
+const PAGES = {dashboard:'لوحتي',activities:'أنشطتي',bookings:'الحجوزات',guides:'مرشدوني',revenue:'الإيرادات',profile:'ملف الشركة'};
+
+function navigate(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('topbar-title').textContent = PAGES[page] || '';
+  renderPage(page);
+}
+
+function renderPage(p) {
+  if (p === 'dashboard') renderDashboard();
+  if (p === 'activities') renderActivities();
+  if (p === 'bookings') renderBookings();
+  if (p === 'guides') renderGuides();
+  if (p === 'revenue') renderRevenue();
+}
+
+function activityCardHTML(a, showActions = true) {
+  const capPct = Math.round(a.bookings / (a.maxPerDay * 20) * 100);
+  return `
+    <div class="activity-card">
+      <div class="activity-card-header">
+        <div><div class="activity-name">${a.name}</div><div class="activity-type">${a.duration} · حتى ${a.maxPerDay} شخص/يوم</div></div>
+        ${showActions ? `<div class="activity-actions">
+          <button class="btn btn-sm btn-ghost" onclick="openEditModal('${a.name}')">تعديل</button>
+          <button class="btn btn-sm btn-danger">إخفاء</button>
+        </div>` : ''}
+      </div>
+      <div class="activity-details">
+        <div class="activity-detail"><div class="detail-label">السعر / فرد</div><div class="detail-val">${a.price.toLocaleString('ar-SA')} ريال</div></div>
+        <div class="activity-detail"><div class="detail-label">الحد الأدنى</div><div class="detail-val">${a.minPerBooking} أشخاص</div></div>
+        <div class="activity-detail"><div class="detail-label">الحجوزات الكلية</div><div class="detail-val">${a.bookings}</div></div>
+        <div class="activity-detail"><div class="detail-label">التقييم</div><div class="detail-val">⭐ ${a.rating}</div></div>
+      </div>
+      <div class="activity-status">
+        <span class="badge ${a.status === 'نشط' ? 'badge-green' : 'badge-gray'}">${a.status}</span>
+        <span style="font-size:12px;color:var(--ink-lt)">إيراد: <strong style="color:var(--ink)">${a.revenue.toLocaleString('ar-SA')} ريال</strong></span>
+      </div>
+    </div>`;
+}
+
+function renderDashboard() {
+  const chart = document.getElementById('dash-chart');
+  if (chart) {
+    const bars = [3,5,4,7,6,9,8,6];
+    const labels = ['أبر/1','أبر/2','ماي/1','ماي/2','ماي/3','يون/1','يون/2','الآن'];
+    const maxH = 120, maxV = Math.max(...bars);
+    chart.innerHTML = labels.map((l,i) => `
+      <div class="bar-col">
+        <div style="height:${maxH}px;display:flex;align-items:flex-end;width:100%">
+          <div class="bar" style="height:${Math.round(bars[i]/maxV*maxH)}px;width:100%"></div>
+        </div>
+        <div class="bar-label">${l}</div>
+      </div>`).join('');
+  }
+
+  const rb = document.getElementById('recent-bookings');
+  if (rb) rb.innerHTML = MY_BOOKINGS.slice(0,4).map(b => {
+    const c = b.status==='مؤكدة'?'badge-green':b.status==='بانتظار التأكيد'?'badge-amber':'badge-gray';
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);">
+      <div><div style="font-size:13px;font-weight:500">${b.client}</div><div style="font-size:11px;color:var(--ink-lt)">${b.activity} · ${b.date}</div></div>
+      <span class="badge ${c}">${b.status}</span>
+    </div>`;
+  }).join('');
+
+  const da = document.getElementById('dash-activities');
+  if (da) da.innerHTML = MY_ACTIVITIES.slice(0,2).map(a => activityCardHTML(a, false)).join('');
+}
+
+function renderActivities() {
+  document.getElementById('activities-grid').innerHTML = MY_ACTIVITIES.map(a => activityCardHTML(a, true)).join('');
+}
+
+function renderBookings() {
+  const sb = s => s==='مؤكدة'?'badge-green':s==='بانتظار التأكيد'?'badge-amber':'badge-gray';
+  document.getElementById('bookings-table').innerHTML = MY_BOOKINGS.map(b => `
+    <tr>
+      <td><strong>${b.client}</strong></td>
+      <td>${b.activity}</td>
+      <td style="font-size:12px;color:var(--ink-lt)">${b.date}</td>
+      <td style="text-align:center">${b.pax} أشخاص</td>
+      <td><strong>${b.total.toLocaleString('ar-SA')}</strong> <span style="font-size:11px;color:var(--ink-lt)">ريال</span></td>
+      <td style="color:var(--teal);font-weight:500">${b.mine.toLocaleString('ar-SA')} <span style="font-size:11px;color:var(--ink-lt)">ريال</span></td>
+      <td><span class="badge ${sb(b.status)}">${b.status}</span></td>
+      <td>${b.status==='بانتظار التأكيد'?`<button class="btn btn-sm btn-primary" onclick="confirmBooking(this,'${b.client}')">تأكيد</button>`:''}</td>
+    </tr>`).join('');
+}
+
+function renderGuides() {
+  document.getElementById('guides-table').innerHTML = MY_GUIDES.map(g => `
+    <tr>
+      <td><strong>${g.name}</strong></td>
+      <td style="font-size:12px">${g.specialty}</td>
+      <td style="font-size:12px;color:var(--ink-mid)">${g.langs}</td>
+      <td style="text-align:center">${g.tours}</td>
+      <td>⭐ ${g.rating}</td>
+      <td><span class="badge badge-green">${g.status}</span></td>
+      <td><button class="btn btn-ghost btn-sm">إدارة</button></td>
+    </tr>`).join('');
+}
+
+function renderRevenue() {
+  document.getElementById('revenue-detail').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:2px">
+      ${[
+        ['جولة سفاري (47 حجزة)','17,860 ريال'],
+        ['تخييم ليلي (19 حجزة)','9,880 ريال'],
+        ['جولة بيئية (28 حجزة)','6,160 ريال'],
+        ['تصوير طبيعة (12 حجزة)','2,400 ريال'],
+        ['المجموع قبل العمولة','36,300 ريال'],
+        ['عمولة براري (10%)','−3,630 ريال'],
+        ['صافي دخلي','32,670 ريال'],
+      ].map(([l,v],i) => `
+        <div class="rev-row" ${i===4?'style="margin-top:8px;padding-top:12px;border-top:2px solid var(--border)"':''}>
+          <span style="${i===6?'font-weight:600':''}">${l}</span>
+          <span style="color:${i===5?'var(--coral)':i===6?'var(--teal)':'var(--ink)'};${i===6?'font-weight:700':''}">${v}</span>
+        </div>`).join('')}
+    </div>`;
+
+  document.getElementById('revenue-by-activity').innerHTML = MY_ACTIVITIES.map(a => {
+    const pct = Math.round(a.revenue / 36300 * 100);
+    return `
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+          <span>${a.name}</span>
+          <span style="font-weight:500">${a.revenue.toLocaleString('ar-SA')} ريال</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:11px;color:var(--ink-lt);margin-top:3px">${pct}% من الإجمالي</div>
+      </div>`;
+  }).join('');
+}
+
+// Platform activities picker
+function renderActSelectGrid() {
+  document.getElementById('act-select-grid').innerHTML = PLATFORM_ACTIVITIES.map((a,i) => `
+    <div class="act-sel-opt ${selectedPlatformAct===i?'selected':''}" onclick="selectPlatformAct(${i})">${a}</div>`).join('');
+}
+
+function selectPlatformAct(i) {
+  selectedPlatformAct = selectedPlatformAct === i ? null : i;
+  renderActSelectGrid();
+  if (selectedPlatformAct !== null) {
+    document.getElementById('custom-act-name').value = '';
+  }
+}
+
+function submitActivity() {
+  const custom = document.getElementById('custom-act-name').value.trim();
+  const price = document.getElementById('act-price').value;
+  const duration = document.getElementById('act-duration').value;
+  const max = document.getElementById('act-max').value;
+  const min = document.getElementById('act-min').value;
+  const desc = document.getElementById('act-desc').value.trim();
+
+  if (selectedPlatformAct === null && !custom) { showToast('اختر نشاطاً أو اكتب اسم النشاط المقترح'); return; }
+  if (!price || !duration) { showToast('أدخل السعر والمدة'); return; }
+
+  const name = selectedPlatformAct !== null ? PLATFORM_ACTIVITIES[selectedPlatformAct] : custom;
+  const isCustom = selectedPlatformAct === null;
+
+  MY_ACTIVITIES.push({
+    name, price: parseInt(price), duration,
+    maxPerDay: parseInt(max)||10, minPerBooking: parseInt(min)||1,
+    bookings: 0, rating: 0, revenue: 0,
+    status: isCustom ? 'قيد المراجعة' : 'نشط',
+    desc
+  });
+
+  closeModal('add-activity-modal');
+  selectedPlatformAct = null;
+  renderActivities();
+  showToast(isCustom ? '✓ تم إرسال النشاط للمراجعة' : `✓ تم إضافة "${name}" لأنشطتك`);
+}
+
+function openEditModal(name) { showToast(`تعديل: ${name} — قريباً`); }
+function confirmBooking(btn, client) { btn.closest('td').innerHTML = `<span class="badge badge-green">مؤكدة</span>`; showToast(`✓ تم تأكيد حجز ${client}`); }
+
+function openModal(id) { document.getElementById(id).classList.add('open'); if (id === 'add-activity-modal') { selectedPlatformAct = null; renderActSelectGrid(); } }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = '1';
+  setTimeout(() => t.style.opacity = '0', 3000);
+}
+
+renderDashboard();
+</script>
+</body>
+</html>

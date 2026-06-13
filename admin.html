@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>براري — لوحة التحكم</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap');
+  :root {
+    --sand:#F5F0E8;--sand-d:#E8E0D0;--ink:#1C1A16;--ink-mid:#4A4640;--ink-lt:#8C8880;
+    --teal:#0F6E56;--teal-lt:#E1F5EE;--teal-md:#1D9E75;
+    --amber:#BA7517;--amber-lt:#FAEEDA;--coral:#993C1D;--coral-lt:#FAECE7;
+    --border:rgba(28,26,22,0.1);--border-m:rgba(28,26,22,0.18);--radius:10px;--radius-lg:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--sand);color:var(--ink);min-height:100vh;font-size:14px;line-height:1.6;}
+  .shell{display:flex;min-height:100vh;}
+  .sidebar{width:224px;min-height:100vh;background:var(--ink);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;}
+  .logo{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08);}
+  .logo-mark{font-size:20px;font-weight:600;color:#fff;letter-spacing:-0.5px;}
+  .logo-sub{font-size:11px;color:rgba(255,255,255,0.35);margin-top:2px;}
+  .nav{padding:14px 12px;flex:1;}
+  .nav-section{margin-bottom:22px;}
+  .nav-label{font-size:10px;color:rgba(255,255,255,0.28);text-transform:uppercase;letter-spacing:1px;padding:0 8px;margin-bottom:5px;}
+  .nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;cursor:pointer;color:rgba(255,255,255,0.52);font-size:13px;transition:all 0.15s;margin-bottom:1px;border:none;background:none;width:100%;text-align:right;font-family:inherit;}
+  .nav-item:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.85);}
+  .nav-item.active{background:var(--teal);color:#fff;}
+  .nav-item svg{width:15px;opacity:0.7;flex-shrink:0;}
+  .nav-item.active svg{opacity:1;}
+  .sidebar-footer{padding:14px 12px;border-top:1px solid rgba(255,255,255,0.08);}
+  .user-chip{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.06);}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0;}
+  .user-name{font-size:12px;color:rgba(255,255,255,0.7);font-weight:500;}
+  .user-role{font-size:10px;color:rgba(255,255,255,0.32);}
+  .main{flex:1;overflow-x:hidden;}
+  .topbar{background:var(--sand);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+  .page-title{font-size:16px;font-weight:600;}
+  .topbar-actions{display:flex;align-items:center;gap:10px;}
+  .btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s;font-family:inherit;}
+  .btn-primary{background:var(--teal);color:#fff;}
+  .btn-primary:hover{background:#0a5240;}
+  .btn-ghost{background:transparent;border:1px solid var(--border-m);color:var(--ink-mid);}
+  .btn-ghost:hover{background:var(--sand-d);}
+  .btn-sm{padding:6px 12px;font-size:12px;}
+  .content{padding:24px 28px;}
+  .page{display:none;}
+  .page.active{display:block;}
+  .metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+  .metric-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;}
+  .metric-label{font-size:12px;color:var(--ink-lt);margin-bottom:6px;}
+  .metric-val{font-size:26px;font-weight:600;line-height:1;margin-bottom:4px;}
+  .metric-delta{font-size:12px;}
+  .delta-up{color:var(--teal-md);}
+  .delta-neu{color:var(--ink-lt);}
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 22px;margin-bottom:16px;}
+  .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .card-title{font-size:14px;font-weight:600;}
+  .card-subtitle{font-size:12px;color:var(--ink-lt);margin-top:2px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:right;padding:10px 12px;font-size:11px;font-weight:500;color:var(--ink-lt);border-bottom:1px solid var(--border);white-space:nowrap;}
+  td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#fafaf8;}
+  .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap;}
+  .badge-green{background:var(--teal-lt);color:var(--teal);}
+  .badge-amber{background:var(--amber-lt);color:var(--amber);}
+  .badge-coral{background:var(--coral-lt);color:var(--coral);}
+  .badge-gray{background:var(--sand-d);color:var(--ink-mid);}
+  .progress-bar{height:6px;background:var(--sand-d);border-radius:3px;overflow:hidden;margin-top:6px;}
+  .progress-fill{height:100%;border-radius:3px;background:var(--teal-md);transition:width 0.6s ease;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+  .col-6-4{display:grid;grid-template-columns:6fr 4fr;gap:16px;}
+  .reserve-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .reserve-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;transition:box-shadow 0.2s;}
+  .reserve-card:hover{box-shadow:0 4px 20px rgba(0,0,0,0.08);}
+  .reserve-img{height:120px;display:flex;align-items:center;justify-content:center;font-size:40px;position:relative;}
+  .reserve-body{padding:14px;}
+  .reserve-name{font-size:13px;font-weight:600;margin-bottom:4px;}
+  .reserve-region{font-size:11px;color:var(--ink-lt);margin-bottom:10px;}
+  .reserve-stats{display:flex;gap:14px;}
+  .reserve-stat{font-size:11px;color:var(--ink-lt);}
+  .reserve-stat strong{color:var(--ink);display:block;font-size:13px;}
+  .provider-row{display:flex;align-items:center;gap:12px;}
+  .provider-avatar{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+  .provider-name{font-size:13px;font-weight:500;}
+  .provider-type{font-size:11px;color:var(--ink-lt);}
+  .stars{color:var(--amber);font-size:12px;}
+  .timeline{position:relative;padding-right:20px;}
+  .timeline::before{content:'';position:absolute;right:6px;top:6px;bottom:6px;width:1px;background:var(--border);}
+  .tl-item{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;position:relative;}
+  .tl-dot{width:12px;height:12px;border-radius:50%;background:var(--teal-md);flex-shrink:0;margin-top:3px;position:relative;z-index:1;margin-right:-20px;margin-left:12px;}
+  .tl-dot.pending{background:var(--amber);}
+  .tl-dot.cancelled{background:var(--coral);}
+  .tl-content{flex:1;}
+  .tl-title{font-size:13px;font-weight:500;}
+  .tl-meta{font-size:11px;color:var(--ink-lt);margin-top:2px;}
+  .chart-area{height:160px;display:flex;align-items:flex-end;gap:6px;padding:0 4px;}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .bar{border-radius:4px 4px 0 0;width:100%;background:var(--teal-md);}
+  .bar.dim{background:var(--sand-d);}
+  .bar-label{font-size:10px;color:var(--ink-lt);}
+  .form-group{margin-bottom:16px;}
+  .form-label{font-size:12px;font-weight:500;color:var(--ink-mid);margin-bottom:6px;display:block;}
+  .form-input{width:100%;padding:9px 12px;border:1px solid var(--border-m);border-radius:8px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink);outline:none;transition:border-color 0.15s;}
+  .form-input:focus{border-color:var(--teal-md);}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:100;align-items:center;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:#fff;border-radius:var(--radius-lg);width:520px;max-height:90vh;overflow-y:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,0.15);}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+  .modal-title{font-size:15px;font-weight:600;}
+  .modal-close{width:28px;height:28px;border-radius:6px;border:none;background:var(--sand-d);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--ink-mid);}
+  .alert{padding:12px 16px;border-radius:8px;font-size:13px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px;}
+  .alert-teal{background:var(--teal-lt);color:var(--teal);border:1px solid rgba(15,110,86,0.15);}
+  .alert-amber{background:var(--amber-lt);color:var(--amber);border:1px solid rgba(186,117,23,0.15);}
+
+  /* PACKAGES */
+  .pkg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:8px;}
+  .pkg-card{border:1.5px solid var(--border-m);border-radius:12px;padding:18px;transition:border-color 0.2s;}
+  .pkg-card.featured{border-color:var(--teal);position:relative;}
+  .pkg-badge{position:absolute;top:-10px;right:16px;background:var(--teal);color:#fff;font-size:10px;font-weight:600;padding:3px 10px;border-radius:10px;}
+  .pkg-name{font-size:15px;font-weight:600;margin-bottom:4px;}
+  .pkg-price{font-size:22px;font-weight:700;color:var(--teal);margin-bottom:2px;}
+  .pkg-price span{font-size:12px;font-weight:400;color:var(--ink-lt);}
+  .pkg-divider{border:none;border-top:1px solid var(--border);margin:12px 0;}
+  .pkg-feature{font-size:12px;color:var(--ink-mid);padding:4px 0;display:flex;align-items:flex-start;gap:8px;}
+  .pkg-feature::before{content:'✓';color:var(--teal-md);font-weight:600;flex-shrink:0;}
+  .pkg-limit{font-size:12px;color:var(--ink-lt);padding:4px 0;display:flex;align-items:flex-start;gap:8px;}
+  .pkg-limit::before{content:'—';color:var(--ink-lt);flex-shrink:0;}
+
+  /* ACTIVITIES CATEGORIES */
+  .act-category{margin-bottom:20px;}
+  .act-category-title{font-size:13px;font-weight:600;color:var(--ink-mid);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+  .act-tags{display:flex;flex-wrap:wrap;gap:8px;}
+  .act-tag{padding:6px 14px;background:var(--sand);border:1px solid var(--border-m);border-radius:20px;font-size:12px;cursor:pointer;transition:all 0.15s;}
+  .act-tag:hover{background:var(--teal-lt);border-color:var(--teal-md);color:var(--teal);}
+  .act-tag.selected{background:var(--teal-lt);border-color:var(--teal);color:var(--teal);font-weight:500;}
+
+  @media(max-width:900px){.metrics-grid{grid-template-columns:repeat(2,1fr);}}.
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">بَراري</div>
+      <div class="logo-sub">منصة السياحة البيئية</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <div class="nav-label">الرئيسية</div>
+        <button class="nav-item active" onclick="navigate('dashboard',this)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+          لوحة التحكم
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">المحميات</div>
+        <button class="nav-item" onclick="navigate('reserves',this)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1L10 6H15L11 9.5L12.5 15L8 12L3.5 15L5 9.5L1 6H6L8 1Z"/></svg>
+          المحميات الطبيعية
+        </button>
+        <button class="nav-item" onclick="navigate('bookings',this)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="12" rx="2"/><path d="M11 1v4M5 1v4M2 7h12"/></svg>
+          الحجوزات
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">الشركاء</div>
+        <button class="nav-item" onclick="navigate('companies',this)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="14" height="10" rx="2"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/><path d="M8 9v.01"/></svg>
+          الشركات السياحية
+        </button>
+        <button class="nav-item" onclick="navigate('guides',this)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 15c0-4 2.7-6 6-6s6 2 6 6"/></svg>
+          المرشدون السياحيون
+        </button>
+        <button class="nav-item" onclick="navigate('packages',this)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M2 7h12M7 2v12"/></svg>
+          الباقات والأسعار
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">الإدارة</div>
+        <button class="nav-item" onclick="navigate('reports',this)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12l4-4 3 3 5-6"/><rect x="1" y="1" width="14" height="14" rx="2"/></svg>
+          التقارير
+        </button>
+        <button class="nav-item" onclick="navigate('settings',this)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41"/></svg>
+          الإعدادات
+        </button>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar">خ</div>
+        <div>
+          <div class="user-name">خالد</div>
+          <div class="user-role">مدير البرامج السياحية</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div id="topbar-title" class="page-title">لوحة التحكم</div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" onclick="location.href='index.html'">🌿 الموقع العام</button>
+        <button class="btn btn-ghost btn-sm" onclick="location.href='provider.html'">🏢 بوابة الشركة</button>
+        <button class="btn btn-ghost btn-sm" onclick="openModal('booking-modal')">+ حجز جديد</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('company-modal')">+ شركة جديدة</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active content">
+      <div class="alert alert-teal">
+        <span>🌿</span>
+        <span>محمية الملك عبدالعزيز لديها <strong>87% طاقة استيعابية</strong> هذا الأسبوع. يُنصح بإيقاف الحجوزات مؤقتاً.</span>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card"><div class="metric-label">الحجوزات النشطة</div><div class="metric-val" style="color:var(--teal)">34</div><div class="metric-delta delta-up">↑ 12% من الأسبوع الماضي</div></div>
+        <div class="metric-card"><div class="metric-label">الشركات السياحية</div><div class="metric-val">5</div><div class="metric-delta delta-neu">مرخصة · 3 قيد المراجعة</div></div>
+        <div class="metric-card"><div class="metric-label">إيراد الشهر</div><div class="metric-val" style="color:var(--amber)">3,840</div><div class="metric-delta delta-up">ريال · هدف 5,000</div></div>
+        <div class="metric-card"><div class="metric-label">تقييم متوسط</div><div class="metric-val">4.6</div><div class="metric-delta delta-up">من 38 تقييم هذا الشهر</div></div>
+      </div>
+      <div class="col-6-4">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">الحجوزات — آخر 8 أسابيع</div><div class="card-subtitle">مقارنة بالطاقة الاستيعابية</div></div><span class="badge badge-green">على المسار</span></div>
+          <div class="chart-area" id="bookings-chart"></div>
+          <div style="display:flex;gap:16px;margin-top:12px;font-size:11px;color:var(--ink-lt);">
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--teal-md);display:inline-block"></span>حجوزات</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--sand-d);display:inline-block"></span>الطاقة المتاحة</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">آخر الحجوزات</div></div>
+          <div class="timeline">
+            <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-title">جولة صحراوية — عائلة الزهراني</div><div class="tl-meta">محمية الملك عبدالعزيز · منذ ساعتين</div></div></div>
+            <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-title">مسار الرياض — 3 أشخاص</div><div class="tl-meta">مرشد: سعد العتيبي · منذ 5 ساعات</div></div></div>
+            <div class="tl-item"><div class="tl-dot pending"></div><div class="tl-content"><div class="tl-title">مبيت تخييمي — مجموعة 8 أشخاص</div><div class="tl-meta">بانتظار تأكيد المرشد · أمس</div></div></div>
+            <div class="tl-item"><div class="tl-dot cancelled"></div><div class="tl-content"><div class="tl-title">جولة بيئية — ملغاة</div><div class="tl-meta">بسبب طقس · استرداد كامل · أمس</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">الطاقة الاستيعابية — هذا الأسبوع</div><button class="btn btn-ghost btn-sm" onclick="navigate('reserves',document.querySelector('.nav-item:nth-child(2))'))">عرض الكل</button></div>
+        <div id="capacity-list"></div>
+      </div>
+    </div>
+
+    <!-- RESERVES -->
+    <div id="page-reserves" class="page content">
+      <div class="reserve-grid" id="reserves-grid"></div>
+    </div>
+
+    <!-- BOOKINGS -->
+    <div id="page-bookings" class="page content">
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">جميع الحجوزات</div><div class="card-subtitle">إجمالي 34 حجزة نشطة</div></div>
+          <div style="display:flex;gap:8px;">
+            <select class="form-input" style="width:auto;font-size:12px;padding:6px 10px;"><option>كل المحميات</option><option>محمية الملك عبدالعزيز</option><option>عروق بني معارض</option></select>
+            <select class="form-input" style="width:auto;font-size:12px;padding:6px 10px;"><option>كل الحالات</option><option>مؤكدة</option><option>معلقة</option><option>ملغاة</option></select>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>العميل</th><th>المحمية</th><th>النشاط / المبيت</th><th>الشركة</th><th>التاريخ</th><th>القيمة</th><th>الحالة</th></tr></thead>
+          <tbody id="bookings-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- COMPANIES -->
+    <div id="page-companies" class="page content">
+      <div class="alert alert-amber"><span>⚠️</span><span>3 شركات بانتظار مراجعة الترخيص. يُرجى إكمال التقييم قبل 30 يونيو 2026.</span></div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">الشركات السياحية المسجلة</div><button class="btn btn-primary btn-sm" onclick="openModal('company-modal')">+ إضافة شركة</button></div>
+        <table>
+          <thead><tr><th>الشركة</th><th>تخصص الخدمة</th><th>المحمية</th><th>التقييم</th><th>الإيراد (شهري)</th><th>الباقة</th><th>الحالة</th><th></th></tr></thead>
+          <tbody id="companies-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- GUIDES -->
+    <div id="page-guides" class="page content">
+      <div class="three-col">
+        <div class="card"><div class="metric-label">مرشدون مؤهلون</div><div class="metric-val" style="color:var(--teal)">8</div><div class="metric-delta delta-up">↑ 2 هذا الشهر</div></div>
+        <div class="card"><div class="metric-label">قيد التدريب</div><div class="metric-val" style="color:var(--amber)">3</div><div class="metric-delta delta-neu">برنامج 6 أسابيع</div></div>
+        <div class="card"><div class="metric-label">نسبة السعودة</div><div class="metric-val">73%</div><div class="metric-delta delta-up">↑ هدف 70% محقق</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">سجل المرشدين السياحيين</div><button class="btn btn-primary btn-sm" onclick="openModal('guide-modal')">+ تسجيل مرشد</button></div>
+        <table>
+          <thead><tr><th>الاسم</th><th>التخصص</th><th>اللغات</th><th>الجولات المكتملة</th><th>التقييم</th><th>الشهادة</th><th></th></tr></thead>
+          <tbody id="guides-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PACKAGES -->
+    <div id="page-packages" class="page content">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">باقات الاشتراك للشركات السياحية</div><div class="card-subtitle">اختر الباقة المناسبة لحجم نشاط الشركة</div></div></div>
+        <div class="pkg-grid" id="packages-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">الأنشطة المتاحة في المنصة</div><div class="card-subtitle">20 نشاطاً موزعة على فئتين</div></div>
+        <div id="activities-list"></div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div id="page-reports" class="page content">
+      <div class="two-col">
+        <div class="card"><div class="card-header"><div class="card-title">الأثر البيئي — يونيو 2026</div><span class="badge badge-green">ضمن الحدود</span></div><div id="env-report"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">ملخص الإيرادات</div></div><div id="revenue-report"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">تصدير التقارير</div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm">تصدير PDF</button>
+          <button class="btn btn-ghost btn-sm">تصدير Excel</button>
+          <button class="btn btn-ghost btn-sm">إرسال للجهة الحكومية</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="page-settings" class="page content">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">بيانات المحمية</div></div>
+          <div class="form-group"><label class="form-label">اسم المحمية</label><input class="form-input" value="محمية الملك عبدالعزيز الملكية"></div>
+          <div class="form-group"><label class="form-label">الطاقة الاستيعابية القصوى / يوم</label><input class="form-input" type="number" value="150"></div>
+          <div class="form-group"><label class="form-label">عمولة المنصة %</label><input class="form-input" type="number" value="10"></div>
+          <button class="btn btn-primary">حفظ التغييرات</button>
+        </div>
+        <div class="card"><div class="card-header"><div class="card-title">الإشعارات</div></div><div id="settings-list"></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="booking-modal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">حجز جديد</div><button class="modal-close" onclick="closeModal('booking-modal')">×</button></div>
+    <div class="form-group"><label class="form-label">اسم العميل</label><input class="form-input" placeholder="الاسم الكامل"></div>
+    <div class="form-group"><label class="form-label">المحمية</label><select class="form-input"><option>محمية الملك عبدالعزيز</option><option>عروق بني معارض</option><option>جزر فرسان</option></select></div>
+    <div class="form-group"><label class="form-label">النشاط</label><select class="form-input" id="bk-activity"></select></div>
+    <div class="form-group"><label class="form-label">الشركة السياحية</label><select class="form-input"><option>مغامرات الجزيرة</option><option>صحراء كلين</option><option>البحر الأحمر سفاري</option></select></div>
+    <div class="form-group"><label class="form-label">المرشد السياحي (اختياري)</label><select class="form-input"><option>— بدون تحديد —</option><option>سعد العتيبي</option><option>نورة القحطاني</option><option>فهد الشهري</option></select></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group"><label class="form-label">التاريخ</label><input class="form-input" type="date"></div>
+      <div class="form-group"><label class="form-label">عدد الأشخاص</label><input class="form-input" type="number" value="2" min="1"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px;"><button class="btn btn-primary" style="flex:1" onclick="addBooking()">تأكيد الحجز</button><button class="btn btn-ghost" onclick="closeModal('booking-modal')">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="company-modal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">تسجيل شركة سياحية جديدة</div><button class="modal-close" onclick="closeModal('company-modal')">×</button></div>
+    <div class="form-group"><label class="form-label">اسم الشركة</label><input class="form-input" placeholder="مثال: مغامرات الصحراء"></div>
+    <div class="form-group"><label class="form-label">تخصص الخدمة</label>
+      <select class="form-input">
+        <option>جولات وأنشطة نهارية</option><option>مبيت وإقامة بيئية</option><option>جولات مائية وغوص</option>
+        <option>نقل وسفاري</option><option>إرشاد وتعليم بيئي</option><option>تصوير وتوثيق طبيعي</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">المحمية المرتبطة</label>
+      <select class="form-input"><option>محمية الملك عبدالعزيز</option><option>عروق بني معارض</option><option>جزر فرسان</option><option>متعدد المحميات</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">باقة الاشتراك</label>
+      <select class="form-input">
+        <option value="299">أساسية — 299 ريال / شهر</option>
+        <option value="699" selected>احترافية — 699 ريال / شهر</option>
+        <option value="1299">شاملة — 1,299 ريال / شهر</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">رقم الترخيص التجاري</label><input class="form-input" placeholder="10 أرقام"></div>
+    <div style="display:flex;gap:10px;margin-top:8px;"><button class="btn btn-primary" style="flex:1" onclick="closeModal('company-modal');showToast('تم إرسال طلب التسجيل للمراجعة')">إرسال للمراجعة</button><button class="btn btn-ghost" onclick="closeModal('company-modal')">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="guide-modal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">تسجيل مرشد سياحي</div><button class="modal-close" onclick="closeModal('guide-modal')">×</button></div>
+    <div class="form-group"><label class="form-label">الاسم الكامل</label><input class="form-input" placeholder="الاسم الثلاثي"></div>
+    <div class="form-group"><label class="form-label">رقم الهوية الوطنية</label><input class="form-input" placeholder="10 أرقام"></div>
+    <div class="form-group"><label class="form-label">التخصص</label>
+      <select class="form-input"><option>إرشاد بيئي</option><option>تاريخ وتراث</option><option>مسارات جبلية</option><option>سفاري وحياة فطرية</option><option>جولات مائية</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">اللغات</label><input class="form-input" placeholder="مثال: عربي، إنجليزي"></div>
+    <div class="form-group"><label class="form-label">الشركة المرتبطة</label>
+      <select class="form-input"><option>— مستقل —</option><option>مغامرات الجزيرة</option><option>صحراء كلين</option><option>البحر الأحمر سفاري</option></select>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px;"><button class="btn btn-primary" style="flex:1" onclick="closeModal('guide-modal');showToast('تم تسجيل المرشد')">تسجيل</button><button class="btn btn-ghost" onclick="closeModal('guide-modal')">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="activity-modal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">إضافة نشاط جديد</div><button class="modal-close" onclick="closeModal('activity-modal')">×</button></div>
+    <div class="form-group">
+      <label class="form-label">اسم النشاط</label>
+      <input class="form-input" id="new-activity-name" placeholder="مثال: جولة على الأقدام في الوادي">
+    </div>
+    <div style="background:var(--teal-lt);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--teal);margin-bottom:16px">
+      هذا النشاط سيُضاف لقائمة الأنشطة المتاحة في المنصة. الشركات السياحية ستتمكن من اختياره عند تسجيل خدماتها.
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" style="flex:1" onclick="addActivity()">إضافة للقائمة</button>
+      <button class="btn btn-ghost" onclick="closeModal('activity-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:500;z-index:200;opacity:0;transition:opacity 0.3s;pointer-events:none;" id="toast"></div>
+
+<script>
+const ACTIVITIES = [
+  'جولة سفاري','مسار مشي طبيعي','تسلق جبلي','رصد النجوم',
+  'مراقبة الطيور','رصد الحياة الفطرية','جولة بيئية تعليمية',
+  'جولة جيولوجية','تصوير طبيعة','غوص وشعاب مرجانية',
+  'جولة قاربية','رياضة الكايت','ركوب الخيل','ركوب الجمال',
+  'تخييم ليلي','مبيت في خيمة مضيفة','مبيت في كابسولة جبلية',
+  'إقامة في الواحة','مبيت مع نشاط فجري','باقة عائلية مع مبيت'
+];
+
+const DATA = {
+  reserves:[
+    {name:'محمية الملك عبدالعزيز',region:'منطقة الرياض',emoji:'🏜️',color:'#E8F5E9',capacity:87,bookings:131,companies:3,rating:4.7},
+    {name:'عروق بني معارض',region:'المنطقة الجنوبية',emoji:'🌵',color:'#FFF8E1',capacity:42,bookings:63,companies:2,rating:4.5},
+    {name:'جزر فرسان',region:'منطقة جازان',emoji:'🐠',color:'#E3F2FD',capacity:65,bookings:98,companies:4,rating:4.8},
+    {name:'ساجة وأم الرمث',region:'منطقة الرياض',emoji:'🦅',color:'#F3E5F5',capacity:31,bookings:47,companies:1,rating:4.3},
+    {name:'رائد نيوم',region:'منطقة تبوك',emoji:'⛰️',color:'#E8EAF6',capacity:55,bookings:83,companies:2,rating:4.6},
+    {name:'حرة خيبر',region:'منطقة المدينة',emoji:'🌋',color:'#FCE4EC',capacity:28,bookings:42,companies:1,rating:4.4},
+  ],
+  companies:[
+    {name:'مغامرات الجزيرة',type:'جولات وأنشطة نهارية',reserve:'محمية الملك عبدالعزيز',rating:4.8,revenue:2340,pkg:'احترافية',status:'مرخصة',emoji:'🏕️'},
+    {name:'صحراء كلين',type:'مبيت وإقامة بيئية',reserve:'عروق بني معارض',rating:4.5,revenue:1890,pkg:'شاملة',status:'مرخصة',emoji:'⛺'},
+    {name:'البحر الأحمر سفاري',type:'جولات مائية وغوص',reserve:'جزر فرسان',rating:4.9,revenue:3100,pkg:'شاملة',status:'مرخصة',emoji:'🚤'},
+    {name:'دروب الطبيعة',type:'إرشاد وتعليم بيئي',reserve:'محمية الملك عبدالعزيز',rating:4.2,revenue:980,pkg:'أساسية',status:'قيد المراجعة',emoji:'🌿'},
+    {name:'نجوم العرب',type:'تصوير وتوثيق طبيعي',reserve:'رائد نيوم',rating:4.6,revenue:1450,pkg:'أساسية',status:'قيد المراجعة',emoji:'📸'},
+    {name:'رحالة الشمال',type:'جولات وأنشطة نهارية',reserve:'حرة خيبر',rating:0,revenue:0,pkg:'أساسية',status:'قيد المراجعة',emoji:'🧭'},
+  ],
+  bookings:[
+    {client:'عائلة الزهراني',reserve:'محمية الملك عبدالعزيز',activity:'جولة سفاري نهارية',company:'مغامرات الجزيرة',date:'2026-06-15',amount:750,status:'مؤكدة'},
+    {client:'أحمد المطيري',reserve:'جزر فرسان',activity:'غوص وشعاب مرجانية',company:'البحر الأحمر سفاري',date:'2026-06-15',amount:420,status:'مؤكدة'},
+    {client:'مجموعة أرامكو',reserve:'محمية الملك عبدالعزيز',activity:'جولة بيئية تعليمية',company:'دروب الطبيعة',date:'2026-06-16',amount:1800,status:'مؤكدة'},
+    {client:'نورة الشهري',reserve:'عروق بني معارض',activity:'تخييم ليلي في الصحراء',company:'صحراء كلين',date:'2026-06-17',amount:380,status:'معلقة'},
+    {client:'عبدالله القحطاني',reserve:'رائد نيوم',activity:'تسلق جبلي',company:'رحالة الشمال',date:'2026-06-18',amount:290,status:'معلقة'},
+    {client:'عائلة الحربي',reserve:'محمية الملك عبدالعزيز',activity:'رصد النجوم',company:'مغامرات الجزيرة',date:'2026-06-14',amount:560,status:'ملغاة'},
+  ],
+  guides:[
+    {name:'سعد العتيبي',specialty:'سفاري وحياة فطرية',langs:'عربي، إنجليزي',tours:47,rating:4.9,cert:'معتمد'},
+    {name:'نورة القحطاني',specialty:'إرشاد بيئي',langs:'عربي، إنجليزي، فرنسي',tours:32,rating:4.7,cert:'معتمد'},
+    {name:'فهد الشهري',specialty:'مسارات جبلية',langs:'عربي',tours:28,rating:4.8,cert:'معتمد'},
+    {name:'منى العسيري',specialty:'مراقبة الطيور',langs:'عربي، إنجليزي',tours:15,rating:4.5,cert:'قيد التدريب'},
+    {name:'خالد الرشيد',specialty:'جولات مائية',langs:'عربي',tours:8,rating:4.3,cert:'قيد التدريب'},
+  ],
+  packages:[
+    {
+      name:'أساسية', price:299, color:'var(--ink)',
+      features:['تسجيل الشركة في المنصة','حتى 5 أنشطة منشورة','حتى 30 حجزة/شهر','لوحة بيانات أساسية','دعم عبر البريد الإلكتروني'],
+      limits:['بدون مرشدين مرتبطين','بدون تقارير الأثر البيئي','بدون أولوية الظهور']
+    },
+    {
+      name:'احترافية', price:699, color:'var(--teal)', featured:true,
+      features:['تسجيل الشركة في المنصة','حتى 15 نشاطاً منشوراً','حتى 150 حجزة/شهر','ربط حتى 3 مرشدين سياحيين','لوحة بيانات متقدمة','تقرير الأثر البيئي الشهري','أولوية الظهور في البحث','دعم عبر واتساب'],
+      limits:['بدون API للربط الخارجي']
+    },
+    {
+      name:'شاملة', price:1299, color:'var(--amber)',
+      features:['تسجيل الشركة في المنصة','أنشطة غير محدودة','حجوزات غير محدودة','مرشدون غير محدودون','لوحة تحكم كاملة مع تحليلات','تقارير أثر بيئي أسبوعية','أولوية قصوى في الظهور','مدير حساب مخصص','API للربط مع أنظمة الشركة','شارة "شريك معتمد براري"'],
+      limits:[]
+    }
+  ]
+};
+
+const PAGES = {dashboard:'لوحة التحكم',reserves:'المحميات الطبيعية',bookings:'الحجوزات',companies:'الشركات السياحية',guides:'المرشدون السياحيون',packages:'الباقات والأنشطة',reports:'التقارير والأثر البيئي',settings:'الإعدادات'};
+
+function navigate(page, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('topbar-title').textContent = PAGES[page]||'';
+  renderPage(page);
+}
+
+function renderPage(p) {
+  if(p==='reserves') renderReserves();
+  if(p==='bookings') renderBookings();
+  if(p==='companies') renderCompanies();
+  if(p==='guides') renderGuides();
+  if(p==='packages') renderPackages();
+  if(p==='reports') renderReports();
+  if(p==='settings') renderSettings();
+}
+
+function renderReserves(){
+  document.getElementById('reserves-grid').innerHTML=DATA.reserves.map(r=>`
+    <div class="reserve-card">
+      <div class="reserve-img" style="background:${r.color}">
+        <span style="font-size:48px">${r.emoji}</span>
+        <span style="position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.5);color:#fff;font-size:10px;padding:3px 8px;border-radius:12px">${r.capacity}% مشغولة</span>
+      </div>
+      <div class="reserve-body">
+        <div class="reserve-name">${r.name}</div>
+        <div class="reserve-region">${r.region}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${r.capacity}%;background:${r.capacity>80?'#993C1D':r.capacity>60?'#BA7517':'#1D9E75'}"></div></div>
+        <div class="reserve-stats" style="margin-top:10px">
+          <div class="reserve-stat"><strong>${r.bookings}</strong>حجزة/شهر</div>
+          <div class="reserve-stat"><strong>${r.companies}</strong>شركات</div>
+          <div class="reserve-stat"><strong>⭐ ${r.rating}</strong>تقييم</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderBookings(){
+  const sb=s=>s==='مؤكدة'?'badge-green':s==='معلقة'?'badge-amber':'badge-coral';
+  document.getElementById('bookings-table').innerHTML=DATA.bookings.map(b=>`
+    <tr>
+      <td><strong>${b.client}</strong></td>
+      <td><span style="font-size:12px;color:var(--ink-mid)">${b.reserve}</span></td>
+      <td>${b.activity}</td>
+      <td><span style="font-size:12px">${b.company}</span></td>
+      <td style="font-size:12px;color:var(--ink-lt)">${b.date}</td>
+      <td><strong>${b.amount.toLocaleString('ar-SA')}</strong> <span style="font-size:11px;color:var(--ink-lt)">ريال</span></td>
+      <td><span class="badge ${sb(b.status)}">${b.status}</span></td>
+    </tr>`).join('');
+}
+
+function renderCompanies(){
+  const sb=s=>s==='مرخصة'?'badge-green':'badge-amber';
+  document.getElementById('companies-table').innerHTML=DATA.companies.map(c=>`
+    <tr>
+      <td><div class="provider-row"><div class="provider-avatar" style="background:var(--teal-lt);font-size:18px">${c.emoji}</div><div><div class="provider-name">${c.name}</div><div class="provider-type">${c.reserve}</div></div></div></td>
+      <td style="font-size:12px">${c.type}</td>
+      <td style="font-size:12px;color:var(--ink-mid)">${c.reserve}</td>
+      <td>${c.rating?`<span class="stars">★</span> <strong>${c.rating}</strong>`:'<span style="color:var(--ink-lt);font-size:12px">—</span>'}</td>
+      <td>${c.revenue?`<strong>${c.revenue.toLocaleString('ar-SA')}</strong> <span style="font-size:11px;color:var(--ink-lt)">ريال</span>`:'<span style="color:var(--ink-lt);font-size:12px">—</span>'}</td>
+      <td><span class="badge badge-gray">${c.pkg}</span></td>
+      <td><span class="badge ${sb(c.status)}">${c.status}</span></td>
+      <td><button class="btn btn-ghost btn-sm">إدارة</button></td>
+    </tr>`).join('');
+}
+
+function renderGuides(){
+  const cb=c=>c==='معتمد'?'badge-green':'badge-amber';
+  document.getElementById('guides-table').innerHTML=DATA.guides.map(g=>`
+    <tr>
+      <td><strong>${g.name}</strong></td>
+      <td style="font-size:12px">${g.specialty}</td>
+      <td style="font-size:12px;color:var(--ink-mid)">${g.langs}</td>
+      <td style="text-align:center"><strong>${g.tours}</strong></td>
+      <td><span class="stars">★</span> ${g.rating}</td>
+      <td><span class="badge ${cb(g.cert)}">${g.cert}</span></td>
+      <td><button class="btn btn-ghost btn-sm">تفاصيل</button></td>
+    </tr>`).join('');
+}
+
+function renderPackages(){
+  document.getElementById('packages-grid').innerHTML=DATA.packages.map(p=>`
+    <div class="pkg-card${p.featured?' featured':''}">
+      ${p.featured?'<div class="pkg-badge">الأكثر طلباً</div>':''}
+      <div class="pkg-name">${p.name}</div>
+      <div class="pkg-price" style="color:${p.color}">${p.price.toLocaleString('ar-SA')} <span>ريال / شهر</span></div>
+      <hr class="pkg-divider">
+      ${p.features.map(f=>`<div class="pkg-feature">${f}</div>`).join('')}
+      ${p.limits.map(l=>`<div class="pkg-limit">${l}</div>`).join('')}
+    </div>`).join('');
+
+  document.getElementById('activities-list').innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--ink-mid)">قائمة الأنشطة المتاحة في المنصة</div>
+        <div style="font-size:12px;color:var(--ink-lt);margin-top:2px">الشركات السياحية تختار من هذه الأنشطة عند تسجيل خدماتها، أو تضيف أنشطة خاصة بها</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openModal('activity-modal')">+ إضافة نشاط</button>
+    </div>
+    <div class="act-tags" id="act-tags-list">
+      ${ACTIVITIES.map((a,i)=>`
+        <div class="act-tag" style="display:flex;align-items:center;gap:6px">
+          <span>${a}</span>
+          <span style="color:var(--ink-lt);font-size:10px;cursor:pointer;padding:0 2px" onclick="removeActivity(${i})" title="حذف">×</span>
+        </div>`).join('')}
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:var(--ink-lt)">إجمالي ${ACTIVITIES.length} نشاط مسجّل</div>`;
+}
+
+function renderReports(){
+  document.getElementById('env-report').innerHTML=`<div style="display:flex;flex-direction:column;gap:12px">${[
+    ['زوار هذا الشهر','423','/ 500 حد أقصى',85],['بصمة كربونية','1.2 طن','هدف: < 2 طن',60],
+    ['نفايات تم جمعها','48 كيلو','برنامج المحمية النظيفة',48],['أشجار مزروعة','17','مبادرة التشجير',34]
+  ].map(([l,v,s,pct])=>`<div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px">${l}</span><span style="font-size:13px;font-weight:600">${v}</span></div><div style="font-size:11px;color:var(--ink-lt);margin-bottom:4px">${s}</div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>`).join('')}</div>`;
+  document.getElementById('revenue-report').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">${[
+    ['اشتراكات الشركات','2,495 ريال'],['عمولة الحجوزات (10%)','1,345 ريال'],['إجمالي الشهر','3,840 ريال'],['هدف الشهر','5,000 ريال']
+  ].map(([l,v],i)=>`<div style="display:flex;justify-content:space-between;padding:${i===2?'12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)':'8px 0'};${i===2?'font-weight:600':''}"><span style="font-size:13px;color:${i===2?'var(--ink)':'var(--ink-mid)'}">${l}</span><span style="font-size:13px;color:${i===2?'var(--teal)':'var(--ink)'}">${v}</span></div>`).join('')}<div style="padding:8px;background:var(--teal-lt);border-radius:8px;font-size:12px;color:var(--teal)">📈 معدل الإنجاز 77% — مسار جيد</div></div>`;
+}
+
+function renderSettings(){
+  document.getElementById('settings-list').innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">${[
+    ['تنبيه عند تجاوز 80% من الطاقة',true],['إشعار فوري بالحجوزات الجديدة',true],
+    ['تقرير أسبوعي تلقائي',false],['تنبيه انتهاء تراخيص الشركات',true]
+  ].map(([label,on])=>`<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">${label}</span><div style="width:36px;height:20px;border-radius:10px;background:${on?'var(--teal-md)':'var(--sand-d)'};cursor:pointer;position:relative" onclick="this.style.background=this.style.background.includes('1D9E')?'var(--sand-d)':'var(--teal-md)'"><div style="width:16px;height:16px;border-radius:50%;background:#fff;position:absolute;top:2px;${on?'right':'left'}:2px"></div></div></div>`).join('')}</div>`;
+}
+
+function renderDashboardChart(){
+  const bars=[18,24,20,31,27,38,42,34],caps=[50,50,50,50,50,50,50,50];
+  const labels=['أبر/1','أبر/2','ماي/1','ماي/2','ماي/3','يون/1','يون/2','الآن'];
+  const chart=document.getElementById('bookings-chart');
+  if(!chart) return;
+  const maxH=140,maxVal=50;
+  chart.innerHTML=labels.map((l,i)=>`<div class="bar-col"><div style="height:${maxH}px;display:flex;align-items:flex-end;gap:3px;width:100%"><div class="bar dim" style="height:${Math.round(caps[i]/maxVal*maxH)}px;flex:1;opacity:0.3"></div><div class="bar" style="height:${Math.round(bars[i]/maxVal*maxH)}px;flex:1"></div></div><div class="bar-label" style="font-size:9px;text-align:center">${l}</div></div>`).join('');
+
+  const cl=document.getElementById('capacity-list');
+  if(cl) cl.innerHTML=DATA.reserves.slice(0,4).map(r=>`
+    <div style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:24px;width:36px;text-align:center">${r.emoji}</span>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500;margin-bottom:4px">${r.name}</div><div class="progress-bar"><div class="progress-fill" style="width:${r.capacity}%;background:${r.capacity>80?'#993C1D':r.capacity>60?'#BA7517':'#1D9E75'}"></div></div></div>
+      <div style="text-align:left;min-width:80px"><div style="font-size:14px;font-weight:600;color:${r.capacity>80?'var(--coral)':r.capacity>60?'var(--amber)':'var(--teal)'}">${r.capacity}%</div><div style="font-size:11px;color:var(--ink-lt)">${r.bookings} حجزة</div></div>
+    </div>`).join('');
+}
+
+function initBkActivities(){
+  const sel=document.getElementById('bk-activity');
+  if(sel) sel.innerHTML=ACTIVITIES.map(a=>`<option>${a}</option>`).join('');
+}
+
+function removeActivity(i){
+  ACTIVITIES.splice(i,1);
+  renderPackages();
+  showToast('تم حذف النشاط');
+}
+
+function addActivity(){
+  const input=document.getElementById('new-activity-name');
+  const val=input?.value?.trim();
+  if(!val){showToast('أدخل اسم النشاط');return;}
+  ACTIVITIES.push(val);
+  closeModal('activity-modal');
+  renderPackages();
+  showToast(`✓ تم إضافة "${val}" للقائمة`);
+}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function addBooking(){
+  closeModal('booking-modal');
+  showToast('✓ تم تسجيل الحجز بنجاح');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.opacity='1';
+  setTimeout(()=>t.style.opacity='0',3000);
+}
+
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+initBkActivities();
+renderDashboardChart();
+</script>
+</body>
+</html>

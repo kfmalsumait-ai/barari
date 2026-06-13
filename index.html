@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بَراري — اكتشف المحميات الطبيعية</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap');
+:root{
+  --ink:#1C1A16;--ink-mid:#4A4640;--ink-lt:#8C8880;
+  --sand:#F5F0E8;--sand-d:#EDE6D8;--white:#FFFFFF;
+  --teal:#0F6E56;--teal-md:#1D9E75;--teal-lt:#E1F5EE;--teal-pale:#F0FAF6;
+  --amber:#BA7517;--amber-lt:#FAEEDA;
+  --coral:#993C1D;--coral-lt:#FAECE7;
+  --border:rgba(28,26,22,0.09);--border-m:rgba(28,26,22,0.16);
+  --r:12px;--r-lg:18px;--r-xl:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--white);color:var(--ink);font-size:15px;line-height:1.65;}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 32px;height:62px;display:flex;align-items:center;justify-content:space-between;}
+.nav-logo{font-size:20px;font-weight:700;color:var(--teal);letter-spacing:-0.5px;cursor:pointer;}
+.nav-links{display:flex;align-items:center;gap:4px;}
+.nav-link{padding:7px 14px;border-radius:8px;font-size:14px;color:var(--ink-mid);cursor:pointer;border:none;background:none;font-family:inherit;transition:all 0.15s;}
+.nav-link:hover{background:var(--sand);color:var(--ink);}
+.nav-cta{padding:9px 20px;border-radius:9px;font-size:14px;font-weight:600;background:var(--teal);color:#fff;cursor:pointer;border:none;font-family:inherit;transition:background 0.15s;margin-right:8px;}
+.nav-cta:hover{background:var(--teal-md);}
+
+.hero{position:relative;min-height:580px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0a1a12;}
+.hero-bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;filter:brightness(0.42) saturate(1.1);}
+.hero-nature-1{position:absolute;inset:0;background:radial-gradient(ellipse 90% 60% at 15% 80%,rgba(29,158,117,0.2) 0%,transparent 55%);}
+.hero-nature-2{position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 85% 75%,rgba(15,110,86,0.15) 0%,transparent 50%);}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,26,18,0.72) 0%,rgba(10,26,18,0.12) 60%,transparent 100%);}
+.hero-content{position:relative;z-index:2;text-align:center;padding:60px 24px 80px;max-width:700px;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(29,158,117,0.18);color:#6FCFAA;padding:5px 16px;border-radius:20px;font-size:13px;font-weight:500;margin-bottom:22px;border:1px solid rgba(29,158,117,0.3);}
+.hero h1{font-size:clamp(34px,5.5vw,58px);font-weight:700;color:#fff;line-height:1.15;margin-bottom:16px;letter-spacing:-1.5px;}
+.hero h1 em{color:#6FCFAA;font-style:normal;}
+.hero-sub{font-size:17px;color:rgba(255,255,255,0.55);max-width:480px;margin:0 auto 36px;}
+
+/* Search */
+.search-wrap{background:rgba(255,255,255,0.97);border-radius:var(--r-lg);padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;max-width:640px;margin:0 auto;box-shadow:0 12px 50px rgba(0,0,0,0.3);}
+.search-wrap select,.search-wrap input{border:none;outline:none;background:none;font-family:inherit;font-size:14px;color:var(--ink);padding:8px 10px;flex:1;}
+.search-wrap select{border-left:1px solid var(--border-m);flex:0 0 auto;cursor:pointer;}
+.search-btn{background:var(--teal);color:#fff;padding:10px 22px;border-radius:10px;border:none;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;transition:background 0.15s;}
+.search-btn:hover{background:var(--teal-md);}
+.hero-stats{display:flex;justify-content:center;gap:44px;margin-top:44px;}
+.hero-stat-num{font-size:30px;font-weight:700;color:#fff;}
+.hero-stat-lbl{font-size:12px;color:rgba(255,255,255,0.38);margin-top:2px;text-align:center;}
+
+/* SECTION */
+.section{padding:68px 32px;}
+.section-alt{background:var(--sand);}
+.container{max-width:1120px;margin:0 auto;}
+.section-header{text-align:center;margin-bottom:44px;}
+.section-eyebrow{display:inline-block;font-size:12px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;}
+.section-title{font-size:clamp(24px,3vw,34px);font-weight:700;letter-spacing:-0.5px;margin-bottom:10px;}
+.section-sub{font-size:15px;color:var(--ink-lt);max-width:500px;margin:0 auto;}
+
+/* EXPERIENCE CARDS (replaces reserves) */
+.exp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.exp-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;display:flex;flex-direction:column;}
+.exp-card:hover{transform:translateY(-4px);box-shadow:0 14px 44px rgba(0,0,0,0.1);}
+.exp-card.wide{grid-column:span 2;}
+.exp-img{height:220px;position:relative;overflow:hidden;flex-shrink:0;}
+.exp-card.wide .exp-img{height:280px;}
+/* Nature illustration backgrounds */
+.exp-img-inner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.exp-img svg{width:100%;height:100%;}
+.exp-badges{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
+.exp-badge-rating{background:rgba(255,255,255,0.95);color:var(--ink);font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:4px;}
+.exp-badge-rating span{color:#F5A623;}
+.exp-cap{position:absolute;bottom:12px;left:12px;font-size:11px;padding:4px 10px;border-radius:20px;backdrop-filter:blur(6px);font-weight:500;}
+.exp-body{padding:18px 18px 20px;display:flex;flex-direction:column;flex:1;}
+.exp-category{font-size:11px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.exp-name{font-size:16px;font-weight:700;margin-bottom:4px;letter-spacing:-0.3px;}
+.exp-region{font-size:12px;color:var(--ink-lt);margin-bottom:10px;}
+.exp-desc{font-size:13px;color:var(--ink-mid);line-height:1.65;margin-bottom:14px;flex:1;}
+.exp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.tag{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:500;background:var(--sand);color:var(--ink-mid);}
+.exp-footer{display:flex;align-items:center;justify-content:space-between;}
+.exp-price{font-size:13px;color:var(--ink-lt);}
+.exp-price strong{font-size:17px;color:var(--ink);}
+.book-btn{padding:9px 18px;background:var(--teal);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background 0.15s;}
+.book-btn:hover{background:var(--teal-md);}
+
+/* ACTIVITY TYPES */
+.act-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.act-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:22px 16px;text-align:center;cursor:pointer;transition:all 0.2s;}
+.act-card:hover{border-color:var(--teal-md);background:var(--teal-pale);}
+.act-icon{font-size:34px;margin-bottom:10px;}
+.act-name{font-size:13px;font-weight:600;margin-bottom:4px;}
+.act-sub{font-size:12px;color:var(--ink-lt);}
+
+/* HOW */
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;}
+.step{text-align:center;}
+.step-num{width:46px;height:46px;border-radius:50%;background:var(--teal);color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+.step-title{font-size:14px;font-weight:600;margin-bottom:6px;}
+.step-desc{font-size:13px;color:var(--ink-lt);}
+
+/* CTA */
+.cta-section{background:var(--teal);padding:72px 32px;text-align:center;}
+.cta-title{font-size:34px;font-weight:700;color:#fff;margin-bottom:14px;letter-spacing:-0.5px;}
+.cta-sub{font-size:16px;color:rgba(255,255,255,0.6);margin-bottom:36px;}
+.cta-btns{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+.cta-btn-primary{padding:14px 34px;background:#fff;color:var(--teal);border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity 0.15s;}
+.cta-btn-primary:hover{opacity:0.9;}
+.cta-btn-ghost{padding:14px 34px;background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:10px;font-size:15px;cursor:pointer;font-family:inherit;transition:background 0.15s;}
+.cta-btn-ghost:hover{background:rgba(255,255,255,0.2);}
+
+/* FOOTER */
+footer{background:var(--ink);padding:44px 32px 28px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;}
+.footer-logo{font-size:20px;font-weight:700;color:#fff;margin-bottom:10px;}
+.footer-desc{font-size:13px;color:rgba(255,255,255,0.3);line-height:1.7;}
+.footer-col h4{font-size:11px;font-weight:600;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;}
+.footer-link{display:block;font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:8px;cursor:pointer;transition:color 0.15s;}
+.footer-link:hover{color:rgba(255,255,255,0.8);}
+
+/* BOOKING MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;align-items:center;justify-content:center;padding:20px;}
+.overlay.open{display:flex;}
+.modal{background:#fff;border-radius:var(--r-xl);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,0.22);}
+.modal-hero{height:170px;display:flex;align-items:center;justify-content:center;position:relative;border-radius:var(--r-xl) var(--r-xl) 0 0;overflow:hidden;}
+.modal-close-btn{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.35);color:#fff;border:none;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;z-index:2;}
+.modal-body{padding:24px 28px 28px;}
+.modal-title{font-size:20px;font-weight:700;margin-bottom:4px;}
+.modal-meta{font-size:13px;color:var(--ink-lt);margin-bottom:24px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+
+/* Booking steps indicator */
+.b-steps{display:flex;gap:0;margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:0;}
+.b-step{flex:1;text-align:center;font-size:12px;padding-bottom:12px;border-bottom:2px solid transparent;color:var(--ink-lt);margin-bottom:-1px;}
+.b-step.active{border-color:var(--teal);color:var(--teal);font-weight:600;}
+.b-step.done{border-color:var(--teal-md);color:var(--teal-md);}
+
+.form-group{margin-bottom:16px;}
+.form-label{font-size:12px;font-weight:500;color:var(--ink-mid);margin-bottom:6px;display:block;}
+.form-input{width:100%;padding:10px 14px;border:1px solid var(--border-m);border-radius:10px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink);outline:none;transition:border-color 0.15s;}
+.form-input:focus{border-color:var(--teal-md);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-optional{font-size:11px;color:var(--ink-lt);font-weight:400;margin-right:6px;}
+
+/* Picker grids */
+.cat-picker{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.cat-opt{border:1.5px solid var(--border-m);border-radius:10px;padding:14px;cursor:pointer;transition:all 0.15s;text-align:center;}
+.cat-opt:hover{border-color:var(--teal-md);background:var(--teal-pale);}
+.cat-opt.selected{border-color:var(--teal);background:var(--teal-pale);}
+.cat-opt-icon{font-size:28px;margin-bottom:6px;}
+.cat-opt-name{font-size:13px;font-weight:600;}
+.cat-opt-sub{font-size:11px;color:var(--ink-lt);margin-top:2px;}
+
+.act-picker{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;margin-bottom:16px;}
+.act-opt{border:1.5px solid var(--border-m);border-radius:10px;padding:11px 14px;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:space-between;}
+.act-opt:hover{border-color:var(--teal-md);}
+.act-opt.selected{border-color:var(--teal);background:var(--teal-pale);}
+.act-opt-name{font-size:13px;font-weight:500;}
+.act-opt-price{font-size:12px;color:var(--ink-lt);}
+
+/* Company cards */
+.company-cards{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.company-opt{border:1.5px solid var(--border-m);border-radius:10px;padding:13px 14px;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:12px;}
+.company-opt:hover{border-color:var(--teal-md);}
+.company-opt.selected{border-color:var(--teal);background:var(--teal-pale);}
+.company-icon{width:42px;height:42px;border-radius:10px;background:var(--teal-lt);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.company-info{flex:1;}
+.company-name{font-size:13px;font-weight:600;}
+.company-meta{font-size:11px;color:var(--ink-lt);margin-top:2px;}
+.company-rating{font-size:13px;color:var(--amber);font-weight:500;}
+
+/* Guide optional */
+.guide-toggle{background:var(--sand);border-radius:10px;padding:12px 14px;margin-bottom:16px;}
+.guide-toggle-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+.guide-toggle-label{font-size:13px;font-weight:500;}
+.guide-toggle-sub{font-size:11px;color:var(--ink-lt);margin-top:2px;}
+.guide-expand{display:none;margin-top:12px;}
+.guide-expand.open{display:flex;flex-direction:column;gap:8px;}
+.guide-opt{border:1.5px solid var(--border-m);border-radius:10px;padding:11px 14px;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:10px;}
+.guide-opt:hover{border-color:var(--teal-md);}
+.guide-opt.selected{border-color:var(--teal);background:var(--teal-pale);}
+.guide-av{width:36px;height:36px;border-radius:50%;background:var(--teal-lt);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--teal);flex-shrink:0;}
+.guide-name{font-size:13px;font-weight:600;}
+.guide-meta{font-size:11px;color:var(--ink-lt);}
+
+/* Summary */
+.summary-box{background:var(--sand);border-radius:12px;padding:18px;margin-bottom:20px;}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.summary-row:last-child{border-bottom:none;font-weight:700;font-size:15px;}
+.summary-row span:first-child{color:var(--ink-mid);}
+
+.btn-full{width:100%;padding:14px;background:var(--teal);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;transition:background 0.15s;}
+.btn-full:hover{background:var(--teal-md);}
+.btn-outline{width:100%;padding:12px;background:transparent;color:var(--ink-mid);border:1px solid var(--border-m);border-radius:10px;font-size:14px;font-family:inherit;cursor:pointer;transition:all 0.15s;margin-top:8px;}
+.btn-outline:hover{background:var(--sand);}
+
+.success-screen{text-align:center;padding:36px 24px 28px;}
+.success-icon{font-size:60px;margin-bottom:16px;}
+.success-title{font-size:22px;font-weight:700;margin-bottom:8px;}
+.success-sub{font-size:14px;color:var(--ink-lt);margin-bottom:24px;}
+.booking-ref{background:var(--teal-lt);border-radius:12px;padding:14px 20px;display:inline-block;font-size:13px;color:var(--teal);margin-bottom:20px;}
+.booking-ref strong{font-size:20px;display:block;margin-top:4px;letter-spacing:3px;}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:13px;font-weight:500;z-index:200;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+
+@media(max-width:900px){.exp-grid{grid-template-columns:1fr 1fr;}.exp-card.wide{grid-column:span 2;}.act-grid{grid-template-columns:repeat(2,1fr);}.steps-grid{grid-template-columns:repeat(2,1fr);}.hero-bg-grid{grid-template-columns:1fr;}footer{grid-template-columns:1fr 1fr;}}
+@media(max-width:640px){.nav-links{display:none;}.exp-grid{grid-template-columns:1fr;}.exp-card.wide{grid-column:span 1;}.steps-grid{grid-template-columns:1fr 1fr;}.hero-stats{gap:24px;}.section{padding:48px 16px;}.form-row{grid-template-columns:1fr;}footer{grid-template-columns:1fr;padding:32px 16px 24px;}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo" onclick="scrollTo(0,0)">بَراري</div>
+  <div class="nav-links">
+    <button class="nav-link" onclick="document.getElementById('exp-section').scrollIntoView({behavior:'smooth'})">التجارب</button>
+    <button class="nav-link" onclick="document.getElementById('act-section').scrollIntoView({behavior:'smooth'})">الأنشطة</button>
+    <button class="nav-link" onclick="document.getElementById('how-section').scrollIntoView({behavior:'smooth'})">كيف يعمل</button>
+    <button class="nav-cta" onclick="openBooking(EXPERIENCES[0])">احجز تجربتك</button>
+    <button class="nav-link" onclick="location.href='admin.html'" style="color:var(--teal);font-weight:500">لوحة الإدارة ←</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <img class="hero-bg-img" src="https://images.unsplash.com/photo-1518684079-3c830dcef090?w=1600&q=85" alt="صحراء المملكة العربية السعودية الخلابة" loading="eager">
+  <div class="hero-nature-1"></div>
+  <div class="hero-nature-2"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">🌿 سياحة بيئية مسؤولة في محميات المملكة</div>
+    <h1>تجارب طبيعية<br>لا تُنسى <em>في البرية</em></h1>
+    <p class="hero-sub">احجز في أكثر من 6 محميات طبيعية مع شركات سياحية متخصصة ومرشدين محليين</p>
+    <div class="search-wrap">
+      <select id="s-region"><option value="">كل المناطق</option><option>منطقة الرياض</option><option>المنطقة الجنوبية</option><option>منطقة جازان</option><option>منطقة تبوك</option><option>منطقة المدينة</option></select>
+      <select id="s-type"><option value="">كل التجارب</option><option>أنشطة نهارية</option><option>مبيت وإقامة</option></select>
+      <input type="date" id="s-date" style="flex:0 0 140px;">
+      <button class="search-btn" onclick="handleSearch()">بحث</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hero-stat-num">6+</div><div class="hero-stat-lbl">محمية طبيعية</div></div>
+      <div><div class="hero-stat-num">20</div><div class="hero-stat-lbl">نشاط متاح</div></div>
+      <div><div class="hero-stat-num">4.7★</div><div class="hero-stat-lbl">تقييم الزوار</div></div>
+      <div><div class="hero-stat-num">423</div><div class="hero-stat-lbl">زيارة هذا الشهر</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCES -->
+<section class="section" id="exp-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">التجارب المتاحة</div>
+      <h2 class="section-title">اختر تجربتك في الطبيعة</h2>
+      <p class="section-sub">كل محمية بطاقة استيعابية محدودة لضمان تجربة أصيلة وأثر بيئي مسؤول</p>
+    </div>
+    <div class="exp-grid" id="exp-grid"></div>
+  </div>
+</section>
+
+<!-- ACTIVITY TYPES -->
+<section class="section section-alt" id="act-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">تصفح حسب النشاط</div>
+      <h2 class="section-title">لكل مسافر تجربته</h2>
+    </div>
+    <div class="act-grid">
+      <div class="act-card" onclick="filterExp('سفاري')"><div class="act-icon">🚙</div><div class="act-name">جولة سفاري</div><div class="act-sub">4 محميات</div></div>
+      <div class="act-card" onclick="filterExp('تخييم')"><div class="act-icon">⛺</div><div class="act-name">تخييم وإقامة</div><div class="act-sub">3 محميات</div></div>
+      <div class="act-card" onclick="filterExp('مشي')"><div class="act-icon">🥾</div><div class="act-name">مسارات مشي</div><div class="act-sub">5 محميات</div></div>
+      <div class="act-card" onclick="filterExp('غوص')"><div class="act-icon">🤿</div><div class="act-name">غوص وشعاب</div><div class="act-sub">جزر فرسان</div></div>
+      <div class="act-card" onclick="filterExp('نجوم')"><div class="act-icon">🔭</div><div class="act-name">رصد النجوم</div><div class="act-sub">3 محميات</div></div>
+      <div class="act-card" onclick="filterExp('طيور')"><div class="act-icon">🦅</div><div class="act-name">مراقبة الطيور</div><div class="act-sub">4 محميات</div></div>
+      <div class="act-card" onclick="filterExp('تصوير')"><div class="act-icon">📸</div><div class="act-name">تصوير طبيعة</div><div class="act-sub">جميع المحميات</div></div>
+      <div class="act-card" onclick="filterExp('تعليم')"><div class="act-icon">🌱</div><div class="act-name">جولة تعليمية</div><div class="act-sub">مناسب للعائلات</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="section" id="how-section">
+  <div class="container">
+    <div class="section-header"><div class="section-eyebrow">كيف يعمل</div><h2 class="section-title">من الفكرة للتجربة في 4 خطوات</h2></div>
+    <div class="steps-grid">
+      <div class="step"><div class="step-num">١</div><div class="step-title">اختر التجربة</div><div class="step-desc">تصفح المحميات وصنف حسب النشاط أو المنطقة وتحقق من الطاقة الاستيعابية</div></div>
+      <div class="step"><div class="step-num">٢</div><div class="step-title">اختر الشركة والنشاط</div><div class="step-desc">اختر من شركات سياحية متخصصة في المحمية مع تقييمات حقيقية من زوار سابقين</div></div>
+      <div class="step"><div class="step-num">٣</div><div class="step-title">أضف مرشداً (اختياري)</div><div class="step-desc">يمكنك اختيار مرشد سياحي محلي يعرف المحمية لتجربة أعمق وأكثر تفاعلاً</div></div>
+      <div class="step"><div class="step-num">٤</div><div class="step-title">استمتع وقيّم</div><div class="step-desc">تأكيد فوري عبر الجوال. تقييمك يحمي البيئة ويساعد الزوار القادمين</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <h2 class="cta-title">جاهز لتجربتك الأولى؟</h2>
+    <p class="cta-sub">أكثر من 420 زائر استمتعوا هذا الشهر. الطاقة الاستيعابية محدودة.</p>
+    <div class="cta-btns">
+      <button class="cta-btn-primary" onclick="openBooking(EXPERIENCES[0])">احجز الآن</button>
+      <button class="cta-btn-ghost" onclick="document.getElementById('exp-section').scrollIntoView({behavior:'smooth'})">تصفح التجارب</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div><div class="footer-logo">بَراري</div><p class="footer-desc">منصة السياحة البيئية في المحميات الطبيعية السعودية. نربط الزوار بأفضل الشركات السياحية ونحمي الطبيعة بإدارة الطاقة الاستيعابية.</p></div>
+  <div class="footer-col"><h4>المحميات</h4><a class="footer-link">محمية الملك عبدالعزيز</a><a class="footer-link">عروق بني معارض</a><a class="footer-link">جزر فرسان</a><a class="footer-link">رائد نيوم</a></div>
+  <div class="footer-col"><h4>الأنشطة</h4><a class="footer-link">جولات سفاري</a><a class="footer-link">تخييم وإقامة</a><a class="footer-link">غوص وشعاب</a><a class="footer-link">رصد النجوم</a></div>
+  <div class="footer-col"><h4>بَراري</h4><a class="footer-link">عن المنصة</a><a class="footer-link" onclick="location.href='provider.html'" style="cursor:pointer">انضم كشركة ←</a><a class="footer-link">سياسة الإلغاء</a><a class="footer-link" onclick="location.href='admin.html'" style="cursor:pointer">لوحة الإدارة ←</a></div>
+</footer>
+<div style="background:var(--ink);padding:14px 32px;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center;">
+  <span style="font-size:12px;color:rgba(255,255,255,0.22)">© 2026 بَراري · جميع الحقوق محفوظة</span>
+  <span style="font-size:12px;color:rgba(255,255,255,0.22)">بوابة الزائر v1.1</span>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="overlay" id="booking-overlay" onclick="if(event.target===this)closeBooking()">
+  <div class="modal" id="booking-modal"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const EXPERIENCES=[
+  {id:1,name:'محمية الملك عبدالعزيز',region:'منطقة الرياض',category:'صحراء وحياة فطرية',
+   capacity:87,rating:4.7,reviews:142,
+   bgColor:'linear-gradient(135deg,#1a3d2b 0%,#0d4a2a 50%,#0a2e1a 100%)',
+   fgColor:'rgba(110,207,170,0.15)',emoji:'🏜️',
+   desc:'أكبر محميات وسط المملكة. تضم المها العربي والغزال وتمتد على مساحة شاسعة من الصحراء والوديان.',
+   tags:['سفاري','حياة فطرية','رصد نجوم','تخييم'],wide:true,
+   activities:[
+       {name:'جولة سفاري',price:380,duration:'5 ساعات'},
+       {name:'رصد النجوم',price:180,duration:'3 ساعات'},
+       {name:'جولة بيئية تعليمية',price:220,duration:'4 ساعات'},
+       {name:'مراقبة الحياة الفطرية',price:260,duration:'4 ساعات'},
+       {name:'تصوير طبيعة',price:200,duration:'5 ساعات'},
+       {name:'تخييم ليلي',price:520,duration:'ليلة كاملة'},
+       {name:'مبيت مع نشاط فجري',price:680,duration:'ليلة + صباح'},
+     ],
+   companies:[
+     {name:'مغامرات الجزيرة',icon:'🏕️',rating:4.8,desc:'متخصصة في السفاري والحياة الفطرية · 6 سنوات خبرة'},
+     {name:'دروب الطبيعة',icon:'🌿',rating:4.2,desc:'جولات بيئية تعليمية · مثالية للعائلات'},
+   ],
+   guides:[
+     {name:'سعد العتيبي',initials:'س',tours:47,rating:4.9,specialty:'سفاري وحياة فطرية',langs:'عربي · إنجليزي'},
+     {name:'نورة القحطاني',initials:'ن',tours:32,rating:4.7,specialty:'إرشاد بيئي',langs:'عربي · إنجليزي · فرنسي'},
+   ]
+  },
+  {id:2,name:'عروق بني معارض',region:'المنطقة الجنوبية',category:'كثبان رملية',
+   capacity:42,rating:4.5,reviews:89,
+   bgColor:'linear-gradient(135deg,#3d3010 0%,#2a1f08 50%,#1a1205 100%)',
+   fgColor:'rgba(245,166,35,0.12)',emoji:'🌵',
+   desc:'واحة الكثبان الرملية على أطراف الربع الخالي. موطن المها العربي والغزلان النادرة.',
+   tags:['كثبان رملية','مبيت','حياة فطرية'],wide:false,
+   activities:[{name:'جولة الكثبان الرملية',price:290,duration:'4 ساعات'},{name:'ركوب الجمال',price:150,duration:'2 ساعة'},{name:'رصد النجوم',price:150,duration:'3 ساعات'},{name:'تخييم ليلي',price:480,duration:'ليلة كاملة'}],
+   companies:[{name:'صحراء كلين',icon:'⛺',rating:4.5,desc:'متخصصة في المبيت الصحراوي · تجهيز كامل'}],
+   guides:[{name:'فهد الشهري',initials:'ف',tours:28,rating:4.8,specialty:'صحراء وكثبان',langs:'عربي'}]
+  },
+  {id:3,name:'جزر فرسان',region:'منطقة جازان',category:'بيئة مائية',
+   capacity:65,rating:4.8,reviews:203,
+   bgColor:'linear-gradient(135deg,#0a2535 0%,#0d3348 50%,#071e2c 100%)',
+   fgColor:'rgba(55,138,221,0.12)',emoji:'🐠',
+   desc:'أرخبيل مرجاني استثنائي في البحر الأحمر الجنوبي. شعاب مرجانية بكر وتنوع بحري لا مثيل له.',
+   tags:['غوص','شعاب مرجانية','طيور بحرية'],wide:false,
+   activities:[{name:'غوص مع معلم',price:450,duration:'3 ساعات'},{name:'جولة قاربية',price:320,duration:'4 ساعات'},{name:'مراقبة الطيور البحرية',price:180,duration:'3 ساعات'},{name:'إقامة في الواحة البحرية',price:800,duration:'ليلة كاملة'}],
+   companies:[{name:'البحر الأحمر سفاري',icon:'🚤',rating:4.9,desc:'متخصصة في الغوص والجولات البحرية · معلمون معتمدون'}],
+   guides:[{name:'عبدالله الجازاني',initials:'ع',tours:61,rating:4.9,specialty:'غوص وحياة بحرية',langs:'عربي · إنجليزي'}]
+  },
+  {id:4,name:'رائد نيوم',region:'منطقة تبوك',category:'جبال وبحر',
+   capacity:55,rating:4.6,reviews:67,
+   bgColor:'linear-gradient(135deg,#1a1f3d 0%,#101428 50%,#0a0d1a 100%)',
+   fgColor:'rgba(127,119,221,0.12)',emoji:'⛰️',
+   desc:'بين الجبال الشاهقة والبحر الأحمر. تسلق وغطس وتصوير طبيعي في موقع واحد لا مثيل له.',
+   tags:['تسلق','مشي','تصوير'],wide:false,
+   activities:[{name:'مسار جبلي متقدم',price:520,duration:'يوم كامل'},{name:'تصوير طبيعة',price:280,duration:'5 ساعات'},{name:'مسار مشي خفيف',price:180,duration:'3 ساعات'},{name:'مبيت في كابسولة جبلية',price:980,duration:'ليلة كاملة'},{name:'تخييم جبلي',price:680,duration:'ليلة كاملة'}],
+   companies:[{name:'رحالة الشمال',icon:'🧭',rating:4.3,desc:'متخصصة في المسارات الجبلية · معدات كاملة'}],
+   guides:[{name:'خالد الرشيد',initials:'خ',tours:8,rating:4.3,specialty:'مسارات جبلية',langs:'عربي'}]
+  },
+];
+
+let selExp=null,selCat=null,selAct=null,selComp=null,selGuide=null,bStep=1,guideOpen=false;
+
+// Background patterns per experience
+// صور حقيقية من Unsplash — مجانية للاستخدام
+const BG_PATTERNS={
+  1:`<img src="https://images.unsplash.com/photo-1586348943529-beaae6c28db9?w=800&q=80" style="width:100%;height:100%;object-fit:cover;object-position:center" alt="محمية صحراء السعودية" loading="lazy">`,
+  2:`<img src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80" style="width:100%;height:100%;object-fit:cover;object-position:center" alt="كثبان رملية في الصحراء" loading="lazy">`,
+  3:`<img src="https://images.unsplash.com/photo-1546961342-ef5e3e071ddd?w=800&q=80" style="width:100%;height:100%;object-fit:cover;object-position:center 60%" alt="شعاب مرجانية في البحر الأحمر" loading="lazy">`,
+  4:`<img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80" style="width:100%;height:100%;object-fit:cover;object-position:center" alt="جبال وطبيعة خلابة" loading="lazy">`,
+};
+
+function capStyle(cap){
+  if(cap>80) return 'background:rgba(153,60,29,0.75);color:#fff';
+  if(cap>60) return 'background:rgba(186,117,23,0.75);color:#fff';
+  return 'background:rgba(15,110,86,0.75);color:#fff';
+}
+function capLabel(cap){
+  if(cap>80) return `● ${cap}% · ممتلئة تقريباً`;
+  if(cap>60) return `● ${cap}% · متاح محدود`;
+  return `● ${cap}% · متاح`;
+}
+
+function renderExperiences(list){
+  document.getElementById('exp-grid').innerHTML=list.map((e,i)=>`
+    <div class="exp-card${e.wide?' wide':''}" onclick="openBooking(EXPERIENCES[${EXPERIENCES.indexOf(e)}])">
+      <div class="exp-img">
+        <div class="exp-img-inner">${BG_PATTERNS[e.id]||`<div style="width:100%;height:100%;background:${e.bgColor};display:flex;align-items:center;justify-content:center;font-size:72px">${e.emoji}</div>`}</div>
+        <div class="exp-badges"><div class="exp-badge-rating"><span>★</span>${e.rating} <span style="color:var(--ink-lt);font-weight:400">(${e.reviews})</span></div></div>
+        <div class="exp-cap" style="${capStyle(e.capacity)}">${capLabel(e.capacity)}</div>
+      </div>
+      <div class="exp-body">
+        <div class="exp-category">${e.category}</div>
+        <div class="exp-name">${e.name}</div>
+        <div class="exp-region">📍 ${e.region}</div>
+        ${e.wide?`<p class="exp-desc">${e.desc}</p>`:''}
+        <div class="exp-tags">${e.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        <div class="exp-footer">
+          <div class="exp-price">من <strong>${Math.min(...e.activities.map(a=>a.price)).toLocaleString('ar-SA')} ريال</strong></div>
+          <button class="book-btn">احجز الآن</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterExp(kw){
+  document.getElementById('exp-section').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>{
+    const filtered=EXPERIENCES.filter(e=>e.tags.some(t=>t.includes(kw)));
+    renderExperiences(filtered.length?filtered:EXPERIENCES);
+    showToast(filtered.length?`عرض ${filtered.length} تجارب تشمل: ${kw}`:'لا توجد نتائج — عرض الكل');
+  },300);
+}
+
+function handleSearch(){
+  const region=document.getElementById('s-region').value;
+  const type=document.getElementById('s-type').value;
+  let res=EXPERIENCES;
+  if(region) res=res.filter(e=>e.region.includes(region.replace('منطقة ','').trim()));
+  document.getElementById('exp-section').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>{renderExperiences(res.length?res:EXPERIENCES);showToast(res.length?`تم العثور على ${res.length} تجربة`:'لا توجد نتائج — عرض الكل');},350);
+}
+
+/* ---- BOOKING FLOW ---- */
+function openBooking(exp){
+  selExp=exp;selAct=null;selComp=null;selGuide=null;bStep=1;guideOpen=false;
+  buildModal();
+  document.getElementById('booking-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeBooking(){document.getElementById('booking-overlay').classList.remove('open');document.body.style.overflow='';}
+
+function buildModal(){
+  const e=selExp;
+  const capS=e.capacity>80?'color:#993C1D':e.capacity>60?'color:#BA7517':'color:var(--teal)';
+  const MODAL_IMGS = {
+    1:'https://images.unsplash.com/photo-1586348943529-beaae6c28db9?w=600&q=80',
+    2:'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=600&q=80',
+    3:'https://images.unsplash.com/photo-1546961342-ef5e3e071ddd?w=600&q=80',
+    4:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80',
+  };
+  document.getElementById('booking-modal').innerHTML=`
+    <button class="modal-close-btn" onclick="closeBooking()">×</button>
+    <div class="modal-hero"><img src="${MODAL_IMGS[e.id]||''}" style="width:100%;height:100%;object-fit:cover;object-position:center" alt="${e.name}" loading="lazy"></div>
+    <div class="modal-body">
+      <h2 class="modal-title">${e.name}</h2>
+      <div class="modal-meta"><span>📍 ${e.region}</span><span>·</span><span style="${capS}">${capLabel(e.capacity)}</span><span>·</span><span>⭐ ${e.rating} (${e.reviews})</span></div>
+      <div class="b-steps">
+        <div class="b-step ${bStep===1?'active':bStep>1?'done':''}">١ النشاط</div>
+        <div class="b-step ${bStep===2?'active':bStep>2?'done':''}">٢ الشركة</div>
+        <div class="b-step ${bStep===3?'active':bStep>3?'done':''}">٣ البيانات</div>
+        <div class="b-step ${bStep===4?'active':''}">٤ التأكيد</div>
+      </div>
+      ${bStep===1?step1():bStep===2?step2():bStep===3?step3():step4()}
+    </div>`;
+}
+
+function step1(){
+  const e=selExp;
+  return `
+    <div class="form-label" style="margin-bottom:10px">اختر النشاط</div>
+    <div class="act-picker">
+      ${e.activities.map((a,i)=>`
+        <div class="act-opt${selAct===i?' selected':''}" onclick="selAct=${i};buildModal()">
+          <div><div class="act-opt-name">${a.name}</div><div style="font-size:11px;color:var(--ink-lt);margin-top:2px">${a.duration}</div></div>
+          <div class="act-opt-price">${a.price.toLocaleString('ar-SA')} ريال</div>
+        </div>`).join('')}
+    </div>
+    <button class="btn-full" onclick="if(selAct!==null)nextStep(2);else showToast('اختر النشاط أولاً')">التالي ←</button>`;
+}
+
+function step2(){
+  const e=selExp;
+  return `
+    <div class="form-label" style="margin-bottom:10px">اختر الشركة السياحية</div>
+    <div class="company-cards">
+      ${e.companies.map((c,i)=>`
+        <div class="company-opt${selComp===i?' selected':''}" onclick="selComp=${i};buildModal()">
+          <div class="company-icon">${c.icon}</div>
+          <div class="company-info"><div class="company-name">${c.name}</div><div class="company-meta">${c.desc}</div></div>
+          <div class="company-rating">★ ${c.rating}</div>
+        </div>`).join('')}
+    </div>
+    <div class="guide-toggle">
+      <div class="guide-toggle-header" onclick="guideOpen=!guideOpen;buildModal()">
+        <div><div class="guide-toggle-label">إضافة مرشد سياحي <span class="form-optional">(اختياري)</span></div><div style="font-size:11px;color:var(--ink-lt);margin-top:2px">مرشد محلي يعرف المحمية لتجربة أعمق</div></div>
+        <span style="font-size:18px;color:var(--ink-lt)">${guideOpen?'▲':'▼'}</span>
+      </div>
+      <div class="guide-expand${guideOpen?' open':''}">
+        <div class="guide-opt${selGuide===null&&guideOpen?' selected':''}" onclick="selGuide=null;buildModal()" style="border-color:${selGuide===null?'var(--teal)':'var(--border-m)'}">
+          <div class="guide-av" style="background:var(--sand-d);color:var(--ink-lt)">—</div>
+          <div><div class="guide-name">بدون مرشد</div><div class="guide-meta">تجربة مستقلة</div></div>
+        </div>
+        ${e.guides.map((g,i)=>`
+          <div class="guide-opt${selGuide===i?' selected':''}" onclick="selGuide=${i};buildModal()">
+            <div class="guide-av">${g.initials}</div>
+            <div class="guide-info"><div class="guide-name">${g.name}</div><div class="guide-meta">${g.specialty} · ${g.langs} · ${g.tours} جولة</div></div>
+            <div class="company-rating">★ ${g.rating}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <button class="btn-full" onclick="if(selComp!==null)nextStep(3);else showToast('اختر الشركة أولاً')">التالي ←</button>
+    <button class="btn-outline" onclick="nextStep(1)">→ رجوع</button>`;
+}
+
+function step3(){
+  const tmr=new Date();tmr.setDate(tmr.getDate()+1);
+  return `
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">الاسم الكامل</label><input class="form-input" id="f-name" placeholder="اسمك الكامل"></div>
+      <div class="form-group"><label class="form-label">رقم الجوال</label><input class="form-input" id="f-phone" placeholder="05xxxxxxxx" type="tel"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">تاريخ الزيارة</label><input class="form-input" id="f-date" type="date" min="${tmr.toISOString().split('T')[0]}"></div>
+      <div class="form-group"><label class="form-label">عدد الأشخاص</label><input class="form-input" id="f-pax" type="number" value="1" min="1" max="12"></div>
+    </div>
+    <div class="form-group"><label class="form-label">ملاحظات <span class="form-optional">(اختياري)</span></label><input class="form-input" id="f-notes" placeholder="أي متطلبات خاصة..."></div>
+    <button class="btn-full" onclick="validateStep3()">مراجعة الحجز ←</button>
+    <button class="btn-outline" onclick="nextStep(2)">→ رجوع</button>`;
+}
+
+function step4(){
+  const e=selExp;
+  const act=e.activities[selAct];
+  const comp=e.companies[selComp];
+  const guide=selGuide!==null?e.guides[selGuide]:null;
+  const paxEl=document.getElementById('f-pax');
+  const dateEl=document.getElementById('f-date');
+  const pax=paxEl?parseInt(paxEl.value)||1:1;
+  const date=dateEl?dateEl.value:'—';
+  const subtotal=act.price*pax;
+  const fee=Math.round(subtotal*0.1);
+  return `
+    <div class="summary-box">
+      <div class="summary-row"><span>المحمية</span><span>${e.name}</span></div>
+      <div class="summary-row"><span>النشاط</span><span>${act.name}</span></div>
+      <div class="summary-row"><span>الشركة</span><span>${comp.icon} ${comp.name}</span></div>
+      <div class="summary-row"><span>المرشد</span><span>${guide?guide.name:'بدون مرشد'}</span></div>
+      <div class="summary-row"><span>التاريخ</span><span>${date}</span></div>
+      <div class="summary-row"><span>عدد الأشخاص</span><span>${pax}</span></div>
+      <div class="summary-row"><span>سعر الفرد</span><span>${act.price.toLocaleString('ar-SA')} ريال</span></div>
+      <div class="summary-row"><span>رسوم الخدمة (10%)</span><span>${fee.toLocaleString('ar-SA')} ريال</span></div>
+      <div class="summary-row"><span>الإجمالي</span><span style="color:var(--teal)">${(subtotal+fee).toLocaleString('ar-SA')} ريال</span></div>
+    </div>
+    <div style="font-size:12px;color:var(--ink-lt);text-align:center;margin-bottom:16px">✓ استرداد كامل عند الإلغاء قبل 48 ساعة &nbsp;·&nbsp; ✓ تأكيد فوري عبر الجوال</div>
+    <button class="btn-full" onclick="confirmBooking()">تأكيد وإتمام الحجز</button>
+    <button class="btn-outline" onclick="nextStep(3)">→ تعديل البيانات</button>`;
+}
+
+function confirmBooking(){
+  const e=selExp;const act=e.activities[selAct];
+  const comp=e.companies[selComp];
+  const ref='BRR-'+Math.random().toString(36).substr(2,6).toUpperCase();
+  document.getElementById('booking-modal').innerHTML=`
+    <div class="success-screen">
+      <div class="success-icon">✅</div>
+      <h2 class="success-title">تم تأكيد حجزك!</h2>
+      <p class="success-sub">ستتواصل معك ${comp.name} خلال 24 ساعة لتأكيد التفاصيل</p>
+      <div class="booking-ref">رقم الحجز<strong>${ref}</strong></div>
+      <div style="background:var(--sand);border-radius:12px;padding:16px;font-size:13px;color:var(--ink-mid);text-align:right;margin-bottom:24px">
+        <div style="margin-bottom:6px">🏞️ ${e.name}</div>
+        <div style="margin-bottom:6px">📋 ${act.name}</div>
+        <div>${comp.icon} ${comp.name}</div>
+      </div>
+      <button class="btn-full" onclick="closeBooking()">رائع، تم!</button>
+    </div>`;
+  showToast('✅ تم تأكيد الحجز بنجاح');
+}
+
+function validateStep3(){
+  const name=document.getElementById('f-name')?.value?.trim();
+  const phone=document.getElementById('f-phone')?.value?.trim();
+  const date=document.getElementById('f-date')?.value;
+  if(!name){showToast('أدخل اسمك الكامل');return;}
+  if(!phone||phone.length<10){showToast('أدخل رقم جوال صحيح');return;}
+  if(!date){showToast('اختر تاريخ الزيارة');return;}
+  nextStep(4);
+}
+
+function nextStep(n){bStep=n;buildModal();}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  renderExperiences(EXPERIENCES);
+  const tmr=new Date();tmr.setDate(tmr.getDate()+1);
+  document.getElementById('s-date').value=tmr.toISOString().split('T')[0];
+});
+</script>
+</body>
+</html>
